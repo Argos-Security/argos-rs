@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Argos Rust Demo</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 600px;
+            padding: 2rem;
+        }
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+            background: linear-gradient(135deg, #f97316, #ef4444);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subtitle {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-bottom: 1.5rem;
+        }
+        .badge {
+            display: inline-block;
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: #f97316;
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 999px;
+            margin-bottom: 1.5rem;
+        }
+        .add-form {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 1.5rem;
+        }
+        .add-form input {
+            flex: 1;
+            padding: 10px 14px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            color: #e2e8f0;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .add-form input:focus { border-color: #f97316; }
+        .add-form button {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #f97316, #ef4444);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .add-form button:hover { opacity: 0.85; }
+        .todo-list { display: flex; flex-direction: column; gap: 8px; }
+        .todo {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            transition: border-color 0.2s;
+        }
+        .todo:hover { border-color: #475569; }
+        .todo.completed span { text-decoration: line-through; color: #475569; }
+        .todo-left { display: flex; align-items: center; gap: 12px; }
+        .todo input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-color: #f97316; }
+        .todo span { font-size: 0.95rem; }
+        .btn-delete {
+            background: transparent;
+            border: 1px solid #ef4444;
+            color: #ef4444;
+            padding: 4px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: background 0.2s, color 0.2s;
+        }
+        .btn-delete:hover { background: #ef4444; color: white; }
+        #status {
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            min-height: 24px;
+            color: #f97316;
+        }
+        #status.blocked { color: #ef4444; font-weight: 600; }
+        .empty { color: #475569; text-align: center; padding: 2rem 0; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🦀 Argos Rust Todo Demo</h1>
+    <p class="subtitle">Real-time XSS detection via Argos Security SDK for Rust (Actix-web)</p>
+    <span class="badge">🛡️ Argos SDK active — sync mode</span>
+
+    <div class="add-form">
+        <input type="text" id="new-todo" placeholder="Add a task… try &lt;script&gt;alert('xss')&lt;/script&gt;">
+        <button onclick="addTodo()">Add</button>
+    </div>
+
+    <div id="todo-list" class="todo-list"></div>
+    <div id="status"></div>
+</div>
+
+<script>
+    const API = '/api/todos';
+
+    async function fetchTodos() {
+        try {
+            const res  = await fetch(API);
+            if (!res.ok) { showBlocked("GET /api/todos blocked — " + res.status); return; }
+            const data = await res.json();
+            renderTodos(data);
+            clearStatus();
+        } catch (e) { showBlocked("Network error: " + e.message); }
+    }
+
+    async function addTodo() {
+        const input = document.getElementById('new-todo');
+        const text  = input.value.trim();
+        if (!text) return;
+
+        const res = await fetch(API, {
+            method:  'POST',
+            headers: { 'Content-Type': 'application/json', 'X-User-ID': 'demo_user' },
+            body:    JSON.stringify({ text }),
+        });
+
+        if (res.status === 403) {
+            const body = await res.json().catch(() => ({}));
+            const verdict = res.headers.get('X-Argos-Verdict') || 'BLOCK';
+            showBlocked(`🚫 Request blocked by Argos (${verdict}) — payload flagged as malicious`);
+        } else {
+            input.value = '';
+            clearStatus();
+            fetchTodos();
+        }
+    }
+
+    async function deleteTodo(id) {
+        const res = await fetch(`${API}/${id}`, {
+            method:  'DELETE',
+            headers: { 'X-User-ID': 'demo_user' },
+        });
+        if (res.status === 403) { showBlocked("🚫 Delete request blocked by Argos"); return; }
+        fetchTodos();
+    }
+
+    async function toggleTodo(id, current) {
+        const res = await fetch(`${API}/${id}`, {
+            method:  'PATCH',
+            headers: { 'Content-Type': 'application/json', 'X-User-ID': 'demo_user' },
+            body:    JSON.stringify({ completed: !current }),
+        });
+        if (res.status === 403) { showBlocked("🚫 Update blocked by Argos"); return; }
+        fetchTodos();
+    }
+
+    function renderTodos(todos) {
+        const list = document.getElementById('todo-list');
+        if (!todos.length) {
+            list.innerHTML = '<p class="empty">No todos yet. Add one above!</p>';
+            return;
+        }
+        list.innerHTML = todos.map(t => `
+            <div class="todo ${t.completed ? 'completed' : ''}">
+                <div class="todo-left">
+                    <input type="checkbox" ${t.completed ? 'checked' : ''} onchange="toggleTodo(${t.id}, ${t.completed})">
+                    <span>${escHtml(t.text)}</span>
+                </div>
+                <button class="btn-delete" onclick="deleteTodo(${t.id})">Delete</button>
+            </div>
+        `).join('');
+    }
+
+    function escHtml(s) {
+        return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+                .replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+    }
+
+    function showBlocked(msg) {
+        const el = document.getElementById('status');
+        el.textContent = msg;
+        el.className   = 'blocked';
+    }
+
+    function clearStatus() {
+        const el = document.getElementById('status');
+        el.textContent = '';
+        el.className   = '';
+    }
+
+    fetchTodos();
+</script>
+</body>
+</html>

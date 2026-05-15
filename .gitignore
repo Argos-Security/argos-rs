@@ -1,0 +1,18 @@
+# Build artifacts
+/target/
+
+# Cargo lock is kept for binaries, not libs — but keep for workspace root
+# Cargo.lock  ← uncomment to ignore
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env files
+.env
+*.env.local

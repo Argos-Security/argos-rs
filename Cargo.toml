@@ -1,0 +1,87 @@
+[workspace]
+members = [".", "todo"]
+resolver = "2"
+
+[package]
+name = "argos-sdk"
+version = "1.0.0"
+edition = "2021"
+description = "Argos Security SDK for Rust — real-time threat detection and IP blocking"
+license = "MIT"
+repository = "https://github.com/argossecops/argos-rs"
+keywords = ["security", "middleware", "xss", "waf", "argos"]
+categories = ["web-programming", "network-programming"]
+
+[features]
+default = []
+actix-web = ["dep:actix-web", "dep:actix-http", "dep:futures-util"]
+axum     = ["dep:axum", "dep:tower", "dep:tower-layer", "dep:http", "dep:bytes"]
+rocket   = ["dep:rocket"]
+warp     = ["dep:warp", "dep:bytes"]
+tide     = ["dep:tide", "dep:async-std"]
+loco     = ["axum"]   # loco-rs is axum-based; re-uses the axum tower Layer
+poem     = ["dep:poem"]
+salvo    = ["dep:salvo"]
+
+[dependencies]
+# Async runtime (always Tokio)
+tokio = { version = "1", features = ["full"] }
+
+# HTTP client
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+
+# Serialization
+serde      = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Error handling
+thiserror = "2"
+
+# Async trait support
+async-trait = "0.1"
+
+# Random number generator (jitter in retry)
+rand = "0.8"
+
+# Logging
+log = "0.4"
+
+# ─── Optional: web framework dependencies ────────────────────────────────────
+
+# Actix-web
+actix-web  = { version = "4", optional = true }
+actix-http = { version = "3", optional = true }
+futures-util = { version = "0.3", optional = true }
+
+# Axum / Loco (tower-based)
+axum         = { version = "0.7", optional = true }
+tower        = { version = "0.4", optional = true }
+tower-layer  = { version = "0.3", optional = true }
+http         = { version = "1",   optional = true }
+bytes        = { version = "1",   optional = true }
+
+# Rocket
+rocket = { version = "0.5", optional = true }
+
+# Warp
+warp = { version = "0.3", optional = true }
+
+# Tide
+tide      = { version = "0.16", optional = true }
+async-std = { version = "1",    optional = true }
+
+# Poem
+poem = { version = "3", optional = true }
+
+# Salvo
+salvo = { version = "0.72", optional = true }
+
+[dev-dependencies]
+tokio       = { version = "1",   features = ["full"] }
+wiremock    = "0.6"
+actix-web   = "4"
+axum        = "0.7"
+tower       = "0.4"
+http        = "1"
+bytes       = "1"
+futures-util = "0.3"
