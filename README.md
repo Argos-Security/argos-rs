@@ -309,16 +309,24 @@ cargo test test_ingest_block_on_403
 
 ---
 
-## 📱 Demo Todo App
+## 🎮 Demo: Todo app
 
-A complete Actix-web todo app is included in `todo/`:
+A working Actix-web demo lives in [`todo/`](todo/) — protected by Argos middleware in **sync mode**.
+
+### Run it
 
 ```bash
 cd todo
 ARGOS_API_KEY=your_key cargo run
-# → http://localhost:3001
-# Try adding: <script>alert('xss')</script>
 ```
+
+Then open [http://localhost:3001](http://localhost:3001) and try:
+
+| Input | Expected |
+|---|---|
+| `Buy milk` | ✅ Saved |
+| `<script>alert('xss')</script>` | 🚫 Blocked with `403` and `X-Argos-Verdict: BLOCK` |
+| `'; DROP TABLE users; --` | 🚫 Blocked |
 
 ---
 
