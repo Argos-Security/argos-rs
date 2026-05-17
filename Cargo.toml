@@ -46,6 +46,9 @@ rand = "0.8"
 # Logging
 log = "0.4"
 
+# Regex for OpenAPI path matching
+regex = "1"
+
 # ─── Optional: web framework dependencies ────────────────────────────────────
 
 # Actix-web

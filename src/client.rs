@@ -10,7 +10,7 @@ use crate::config::ArgosConfig;
 use crate::core::{BlocklistCache, CircuitBreaker, RetryCalculator};
 use crate::errors::ArgosError;
 use crate::models::{BlocklistEntry, BlockStatus, Decision, Event};
-use crate::validation::validate_metadata;
+use crate::validation::{validate_metadata, SpecValidator};
 
 type Payload  = HashMap<String, Value>;
 type Metadata = HashMap<String, String>;
@@ -29,6 +29,7 @@ struct Inner {
     blocklist_cache: Mutex<BlocklistCache>,
     event_queue:     Mutex<VecDeque<QueuedEvent>>,
     retry:           RetryCalculator,
+    spec_validator:  SpecValidator,
 }
 
 /// The main Argos SDK client.  Clone is O(1) — all state is reference-counted.
@@ -50,6 +51,7 @@ impl ArgosClient {
         let cb  = CircuitBreaker::new(config.circuit_breaker_threshold, config.circuit_breaker_timeout);
         let blc = BlocklistCache::new(config.blocklist_cache_ttl);
         let rc  = RetryCalculator::new(&config);
+        let sv  = SpecValidator::new(config.base_url.clone(), config.api_key.clone(), http.clone());
 
         let env_id = config.environment_id.clone();
         let client = Self {
@@ -59,6 +61,7 @@ impl ArgosClient {
                 blocklist_cache: Mutex::new(blc),
                 event_queue: Mutex::new(VecDeque::new()),
                 retry: rc,
+                spec_validator: sv,
                 environment_id: std::sync::RwLock::new(env_id),
                 config,
             }),
@@ -66,7 +69,14 @@ impl ArgosClient {
 
         // Auto-detect environment_id
         client.initialize().await;
+        // Eagerly fetch the OpenAPI spec in the background
+        let bg = client.clone();
+        tokio::spawn(async move { bg.inner.spec_validator.initialize().await });
         Ok(client)
+    }
+
+    pub fn spec_validator(&self) -> &SpecValidator {
+        &self.inner.spec_validator
     }
 
     pub fn config(&self) -> &ArgosConfig {
@@ -105,8 +115,9 @@ impl ArgosClient {
             return Err(ArgosError::CircuitOpen);
         }
 
-        let meta = self.normalize_metadata(&payload, metadata);
+        let mut meta = self.normalize_metadata(&payload, metadata);
         validate_metadata(&meta)?;
+        self.validate_spec_locally(&payload, &mut meta).await;
 
         let body = json!({ "payload": payload, "metadata": meta });
 
@@ -321,6 +332,59 @@ impl ArgosClient {
     // ──────────────────────────────────────────────────────────────────────
     // Internal helpers
     // ──────────────────────────────────────────────────────────────────────
+
+    async fn validate_spec_locally(&self, payload: &Payload, meta: &mut Metadata) {
+        let event = match payload.get("event").and_then(|v| v.as_object()) {
+            Some(e) => e,
+            None => return,
+        };
+        let method = match event.get("method").and_then(|v| v.as_str()) {
+            Some(m) => m.to_string(),
+            None => return,
+        };
+        let path = match event.get("path").and_then(|v| v.as_str()) {
+            Some(p) => p.to_string(),
+            None => return,
+        };
+
+        let mut headers: HashMap<String, String> = HashMap::new();
+        let mut query: HashMap<String, String> = HashMap::new();
+        let mut body: Option<String> = None;
+
+        if let Some(data) = payload.get("data").and_then(|d| d.as_object()) {
+            if let Some(h) = data.get("headers").and_then(|h| h.as_object()) {
+                for (k, v) in h {
+                    if let Some(s) = v.as_str() {
+                        headers.insert(k.clone(), s.to_string());
+                    }
+                }
+            }
+            if let Some(q) = data.get("query").and_then(|q| q.as_object()) {
+                for (k, v) in q {
+                    if let Some(s) = v.as_str() {
+                        query.insert(k.clone(), s.to_string());
+                    }
+                }
+            }
+            if let Some(b) = data.get("body").and_then(|b| b.as_str()) {
+                body = Some(b.to_string());
+            }
+        }
+
+        if let Some(result) = self
+            .inner
+            .spec_validator
+            .validate(&method, &path, &headers, &query, body.as_deref())
+            .await
+        {
+            match serde_json::to_string(&result) {
+                Ok(s) => {
+                    meta.insert("sdk_validation".into(), s);
+                }
+                Err(e) => warn!("[Argos-SDK] failed to serialize spec validation: {e}"),
+            }
+        }
+    }
 
     fn normalize_metadata(&self, payload: &Payload, extra: Option<Metadata>) -> Metadata {
         let mut m = extra.unwrap_or_default();

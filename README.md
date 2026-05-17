@@ -328,6 +328,37 @@ Then open [http://localhost:3001](http://localhost:3001) and try:
 | `<script>alert('xss')</script>` | 🚫 Blocked with `403` and `X-Argos-Verdict: BLOCK` |
 | `'; DROP TABLE users; --` | 🚫 Blocked |
 
+### Argos admin endpoints (dev only)
+
+```bash
+# OpenAPI spec validator status
+curl http://localhost:3001/api/argos/spec-status
+
+# Manually run a spec validation
+curl -X POST http://localhost:3001/api/argos/validate \
+  -H "content-type: application/json" \
+  -d '{"method":"POST","path":"/api/todos","body":"{\"text\":\"hi\"}"}'
+```
+
+### 🧠 OpenAPI Spec Validation
+
+The SDK fetches your OpenAPI document from `/api/v1/spec` on startup and
+caches it for 1 hour. Every outbound `ingest()` call is validated locally
+against the spec; the result is attached to the event's metadata under
+`sdk_validation`.
+
+Violation taxonomy (matches all other Argos SDKs):
+
+| `type` | Severity | When |
+|---|---|---|
+| `UNKNOWN_ROUTE` | 80 | No path in the spec matches `method + path` |
+| `MISSING_PARAM` | 60 | Required parameter missing |
+| `INVALID_BODY` | 50 | Body is not valid JSON |
+| `TYPE_MISMATCH` | 30 | Path/query param type check fails |
+
+Validation **never blocks** ingestion — any error during fetch/parse/validate
+is logged and the event is sent unmodified.
+
 ---
 
 ## 📄 License

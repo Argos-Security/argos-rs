@@ -10,6 +10,7 @@ use argos_sdk::{
     ArgosClient, ArgosConfig,
 };
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use std::sync::Mutex;
 
 // ─── Models ──────────────────────────────────────────────────────────────────
@@ -24,6 +25,43 @@ struct Todo {
 struct AppState {
     todos:   Mutex<Vec<Todo>>,
     next_id: Mutex<u32>,
+    argos:   ArgosClient,
+}
+
+#[derive(Deserialize)]
+struct ValidateRequest {
+    method: Option<String>,
+    path:   Option<String>,
+    body:   Option<String>,
+}
+
+#[get("/api/argos/spec-status")]
+async fn spec_status(state: Data<AppState>) -> impl Responder {
+    let sv = state.argos.spec_validator();
+    let payload = serde_json::json!({
+        "loaded":      sv.is_loaded().await,
+        "path_count":  sv.path_count().await,
+        "ttl_seconds": 3600,
+    });
+    HttpResponse::Ok().json(payload)
+}
+
+#[post("/api/argos/validate")]
+async fn spec_validate(state: Data<AppState>, body: Json<ValidateRequest>) -> impl Responder {
+    let method = body.method.clone().unwrap_or_else(|| "GET".into());
+    let path   = body.path.clone().unwrap_or_else(|| "/".into());
+    let result = state
+        .argos
+        .spec_validator()
+        .validate(&method, &path, &HashMap::new(), &HashMap::new(), body.body.as_deref())
+        .await;
+    match result {
+        Some(r) => HttpResponse::Ok().json(r),
+        None    => HttpResponse::Ok().json(serde_json::json!({
+            "skipped": true,
+            "reason": "spec not loaded"
+        })),
+    }
 }
 
 #[derive(Deserialize)]
@@ -120,6 +158,7 @@ async fn main() -> std::io::Result<()> {
             Todo { id: 2, text: "Integrate Argos Security".to_string(), completed: true },
         ]),
         next_id: Mutex::new(3),
+        argos: argos_client.clone(),
     });
 
     let argos_client_clone = argos_client.clone();
@@ -141,6 +180,8 @@ async fn main() -> std::io::Result<()> {
             .service(create_todo)
             .service(delete_todo)
             .service(patch_todo)
+            .service(spec_status)
+            .service(spec_validate)
             // Serve static frontend from ./static/
             .service(Files::new("/", "./static").index_file("index.html"))
     })

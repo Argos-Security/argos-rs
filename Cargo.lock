@@ -407,6 +407,7 @@ dependencies = [
  "log",
  "poem",
  "rand 0.8.6",
+ "regex",
  "reqwest",
  "rocket",
  "salvo",
