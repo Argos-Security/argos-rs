@@ -74,16 +74,15 @@ pub struct ArgosMiddleware<S> {
 
 impl<S> Service<Request> for ArgosMiddleware<S>
 where
-    S: Service<Request, Response = Response> + Clone + Send + 'static,
+    S: Service<Request, Response = Response, Error = std::convert::Infallible> + Clone + Send + 'static,
     S::Future: Send + 'static,
-    S::Error: Into<Box<dyn std::error::Error + Send + Sync>>,
 {
     type Response = Response;
-    type Error    = Box<dyn std::error::Error + Send + Sync>;
+    type Error    = std::convert::Infallible;
     type Future   = Pin<Box<dyn Future<Output = Result<Self::Response, Self::Error>> + Send>>;
 
     fn poll_ready(&mut self, cx: &mut Context<'_>) -> Poll<Result<(), Self::Error>> {
-        self.inner.poll_ready(cx).map_err(Into::into)
+        self.inner.poll_ready(cx)
     }
 
     fn call(&mut self, req: Request) -> Self::Future {
@@ -95,7 +94,7 @@ where
             let path = req.uri().path().to_string();
 
             if config.exclude_paths.iter().any(|p| path.starts_with(p.as_str())) {
-                return inner.call(req).await.map_err(Into::into);
+                return inner.call(req).await;
             }
 
             // Extract IP from headers
@@ -169,7 +168,7 @@ where
             }
 
             let req = Request::from_parts(parts, Body::from(body_bytes));
-            inner.call(req).await.map_err(Into::into)
+            inner.call(req).await
         })
     }
 }
@@ -180,7 +179,7 @@ fn blocked_response(reason: &str) -> Response {
         StatusCode::FORBIDDEN,
         [
             (header::CONTENT_TYPE, "application/json"),
-            (header::HeaderName::from_static("x-argos-verdict"), header::HeaderValue::from_static("BLOCK")),
+            (header::HeaderName::from_static("x-argos-verdict"), "BLOCK"),
         ],
         body,
     ).into_response()

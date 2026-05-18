@@ -21,7 +21,6 @@ use std::sync::Arc;
 
 use poem::{
     http::StatusCode,
-    web::headers::HeaderMapExt,
     Endpoint, IntoResponse, Middleware, Request, Response, Result,
 };
 use serde_json::json;
@@ -63,7 +62,6 @@ pub struct ArgosEndpoint<E> {
     config: Arc<MiddlewareConfig>,
 }
 
-#[poem::async_trait]
 impl<E: Endpoint> Endpoint for ArgosEndpoint<E> {
     type Output = Response;
 

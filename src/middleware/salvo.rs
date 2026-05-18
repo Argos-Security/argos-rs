@@ -59,10 +59,9 @@ impl Handler for ArgosHandler {
 
         let xff = req.header::<String>("x-forwarded-for");
         let xri = req.header::<String>("x-real-ip");
-        let peer = req.remote_addr().and_then(|a| {
-            a.as_ipv4().map(|ip| ip.to_string())
-                .or_else(|| a.as_ipv6().map(|ip| ip.to_string()))
-        });
+        let addr = req.remote_addr();
+        let peer = addr.as_ipv4().map(|ip| ip.to_string())
+            .or_else(|| addr.as_ipv6().map(|ip| ip.to_string()));
         let client_ip = extract_client_ip(peer.as_deref(), xff.as_deref(), xri.as_deref());
 
         let user_id = req.header::<String>(&self.config.identity_header)
