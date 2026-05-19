@@ -86,7 +86,20 @@ impl Handler for ArgosHandler {
             .filter_map(|(k, v)| v.to_str().ok().map(|v| (k.to_string(), v.to_string())))
             .collect();
         let method  = req.method().to_string();
-        let payload = build_payload(&method, &path, &client_ip, &user_id, headers, "", "");
+        let content_type = headers.get("content-type")
+            .or_else(|| headers.get("Content-Type"))
+            .cloned()
+            .unwrap_or_default();
+        // Read the request body so we can inspect it. payload() consumes the
+        // stream — salvo keeps a cached copy, so the downstream handler can
+        // still read it via req.payload() again.
+        let body_str = req
+            .payload()
+            .await
+            .ok()
+            .and_then(|bytes| std::str::from_utf8(bytes).ok().map(|s| s.to_string()))
+            .unwrap_or_default();
+        let payload = build_payload(&method, &path, &client_ip, &user_id, headers, &body_str, &content_type);
 
         let mut metadata = HashMap::new();
         metadata.insert("source".into(), "middleware-salvo".into());

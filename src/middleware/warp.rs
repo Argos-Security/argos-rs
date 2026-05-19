@@ -19,6 +19,7 @@ use std::convert::Infallible;
 use std::net::SocketAddr;
 use std::sync::Arc;
 
+use bytes::Bytes;
 use serde_json::json;
 use warp::{http::StatusCode, reject::Rejection, reply::{json as wjson, with_status}, Filter, Reply};
 
@@ -101,6 +102,95 @@ pub fn argos_filter(
             }
         })
         .untuple_one()
+}
+
+/// Returns a Warp filter that performs Argos security checks **including
+/// request body inspection**. Use this on POST/PUT/PATCH routes to catch
+/// payload-based attacks (XSS, SQLi in body, etc.).
+///
+/// Extracts `Bytes` so the downstream handler still has access to the body:
+/// ```ignore
+/// let routes = argos_filter_with_body(client, config)
+///     .and(warp::body::json())  // or whatever your handler expects
+///     .and_then(my_handler);
+/// ```
+pub fn argos_filter_with_body(
+    client: ArgosClient,
+    config: MiddlewareConfig,
+) -> impl Filter<Extract = (Bytes,), Error = Rejection> + Clone {
+    let client = Arc::new(client);
+    let config = Arc::new(config);
+
+    warp::any()
+        .and(warp::addr::remote())
+        .and(warp::header::optional::<String>("x-forwarded-for"))
+        .and(warp::header::optional::<String>("x-real-ip"))
+        .and(warp::header::optional::<String>("content-type"))
+        .and(warp::method())
+        .and(warp::path::full())
+        .and(warp::body::bytes())
+        .and_then(move |
+            peer:         Option<SocketAddr>,
+            xff:          Option<String>,
+            xri:          Option<String>,
+            content_type: Option<String>,
+            method:       warp::http::Method,
+            path:         warp::path::FullPath,
+            body:         Bytes,
+        | {
+            let client = client.clone();
+            let config = config.clone();
+            async move {
+                let peer_str  = peer.map(|a| a.ip().to_string());
+                let client_ip = extract_client_ip(peer_str.as_deref(), xff.as_deref(), xri.as_deref());
+                let path_str  = path.as_str().to_string();
+                let ct        = content_type.clone().unwrap_or_default();
+
+                if config.exclude_paths.iter().any(|p| path_str.starts_with(p.as_str())) {
+                    return Ok::<Bytes, Rejection>(body);
+                }
+
+                if config.check_blocklist {
+                    if let Ok(status) = client.check_access(Some(&client_ip), None).await {
+                        if status.blocked {
+                            return Err(warp::reject::custom(ArgosBlocked {
+                                reason: status.block_reason.unwrap_or_else(|| "blocked".into()),
+                            }));
+                        }
+                    }
+                }
+
+                let body_str = std::str::from_utf8(&body).unwrap_or("").to_string();
+                let payload  = build_payload(
+                    method.as_str(), &path_str, &client_ip, "anonymous",
+                    HashMap::new(), &body_str, &ct,
+                );
+                let mut meta = HashMap::new();
+                meta.insert("source".into(),    "middleware-warp".into());
+                meta.insert("client_ip".into(), client_ip.clone());
+
+                if config.mode == Mode::Sync {
+                    if let Ok(ev) = client.ingest(
+                        payload.as_object().unwrap().iter().map(|(k,v)|(k.clone(),v.clone())).collect(),
+                        Some(meta),
+                    ).await {
+                        if ev.is_blocked() {
+                            return Err(warp::reject::custom(ArgosBlocked { reason: "blocked by Argos".into() }));
+                        }
+                    }
+                } else {
+                    let client2 = (*client).clone();
+                    tokio::spawn(async move {
+                        let _ = client2.ingest(
+                            payload.as_object().unwrap().iter().map(|(k,v)|(k.clone(),v.clone())).collect(),
+                            Some(meta),
+                        ).await;
+                    });
+                }
+
+                Ok(body)
+            }
+        })
 }
 
 /// Rejection type returned when Argos blocks a request.

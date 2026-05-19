@@ -404,6 +404,7 @@ dependencies = [
  "bytes",
  "futures-util",
  "http 1.4.0",
+ "http-body-util",
  "log",
  "poem",
  "rand 0.8.6",
