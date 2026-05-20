@@ -1,0 +1,15 @@
+[package]
+name = "argos-test-rocket"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "argos-test-rocket"
+path = "src/main.rs"
+
+[dependencies]
+argos-sdk = { workspace = true, features = ["rocket"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+rocket = { version = "0.5", features = ["json"] }

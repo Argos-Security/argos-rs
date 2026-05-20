@@ -53,7 +53,7 @@ impl Fairing for ArgosFairing {
         }
     }
 
-    async fn on_request(&self, req: &mut Request<'_>, _data: &mut Data<'_>) {
+    async fn on_request(&self, req: &mut Request<'_>, data: &mut Data<'_>) {
         let path = req.uri().path().to_string();
 
         if self.config.exclude_paths.iter().any(|p| path.starts_with(p.as_str())) {
@@ -80,25 +80,50 @@ impl Fairing for ArgosFairing {
             }
         }
 
-        // Build and ingest payload (async mode only in Fairing — sync happens in on_response)
+        // Read body for inspection. Use peek() with a sane limit so we don't
+        // OOM on large uploads. peek() leaves the body intact for the route.
+        let mut body_str = String::new();
+        let body_buf = data.peek(1024 * 1024).await; // up to 1 MiB
+        if !body_buf.is_empty() {
+            if let Ok(s) = std::str::from_utf8(body_buf) {
+                body_str = s.to_string();
+            }
+        }
+
         let headers: HashMap<String, String> = req.headers().iter()
             .map(|h| (h.name.to_string(), h.value.to_string()))
             .collect();
+        let content_type = headers.get("content-type")
+            .or_else(|| headers.get("Content-Type"))
+            .cloned()
+            .unwrap_or_default();
 
         let method  = req.method().to_string();
-        let payload = build_payload(&method, &path, &client_ip, &user_id, headers, "", "");
+        let payload = build_payload(&method, &path, &client_ip, &user_id, headers, &body_str, &content_type);
 
         let mut metadata = HashMap::new();
         metadata.insert("source".into(), "middleware-rocket".into());
         metadata.insert("client_ip".into(), client_ip);
 
-        let client2 = self.client.clone();
-        tokio::spawn(async move {
-            let _ = client2.ingest(
+        if self.config.mode == Mode::Sync {
+            // Wait for the verdict synchronously so we can block here.
+            if let Ok(ev) = self.client.ingest(
                 payload.as_object().unwrap().iter().map(|(k,v)|(k.clone(),v.clone())).collect(),
                 Some(metadata),
-            ).await;
-        });
+            ).await {
+                if ev.is_blocked() {
+                    req.local_cache(|| ArgosBlockedState(true));
+                }
+            }
+        } else {
+            let client2 = self.client.clone();
+            tokio::spawn(async move {
+                let _ = client2.ingest(
+                    payload.as_object().unwrap().iter().map(|(k,v)|(k.clone(),v.clone())).collect(),
+                    Some(metadata),
+                ).await;
+            });
+        }
     }
 
     async fn on_response<'r>(&self, req: &'r Request<'_>, res: &mut Response<'r>) {

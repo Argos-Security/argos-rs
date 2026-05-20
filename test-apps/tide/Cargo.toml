@@ -1,0 +1,15 @@
+[package]
+name = "argos-test-tide"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "argos-test-tide"
+path = "src/main.rs"
+
+[dependencies]
+argos-sdk = { workspace = true, features = ["tide"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tide = "0.16"
+async-std = { version = "1", features = ["attributes"] }

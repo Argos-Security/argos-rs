@@ -1,0 +1,111 @@
+# ─── Argos SDK Test Suite — universal gitignore ──────────────────────────────
+# Covers every language + framework under sdk/test/. Add language-specific
+# patterns to the language's own folder if needed.
+
+# ─── Node / TypeScript / JavaScript ──────────────────────────────────────────
+node_modules/
+.npmrc
+package-lock.json.bak
+.next/
+dist/
+.tsbuildinfo
+.eslintcache
+.parcel-cache/
+
+# ─── Python ──────────────────────────────────────────────────────────────────
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.tox/
+*.sqlite
+*.sqlite3
+*.db
+instance/
+
+# ─── Ruby ────────────────────────────────────────────────────────────────────
+/.bundle/
+/vendor/bundle/
+Gemfile.lock
+*.gem
+.rspec_status
+log/*.log
+tmp/
+coverage/
+
+# ─── Go ──────────────────────────────────────────────────────────────────────
+/bin/
+*.test
+*.out
+go.work.sum
+vendor/
+
+# ─── Rust ────────────────────────────────────────────────────────────────────
+target/
+Cargo.lock.bak
+*.pdb
+
+# ─── Dart / Flutter ──────────────────────────────────────────────────────────
+.dart_tool/
+.packages
+build/
+pubspec.lock
+*.g.dart
+*.freezed.dart
+doc/api/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# ─── C# / .NET ───────────────────────────────────────────────────────────────
+[Bb]in/
+[Oo]bj/
+*.user
+*.userosscache
+*.sln.docstates
+.vs/
+*.suo
+[Dd]ebug/
+[Rr]elease/
+project.lock.json
+project.fragment.lock.json
+*.nupkg
+local.settings.json
+.python_packages/
+.funcignore
+artifacts/
+
+# ─── PHP ─────────────────────────────────────────────────────────────────────
+vendor/
+composer.lock
+.phpunit.result.cache
+phpunit.xml
+
+# ─── IDE / editor metadata ───────────────────────────────────────────────────
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+*~
+
+# ─── Secrets & local config ──────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.env.local
+
+# ─── OS metadata ─────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ─── Test runtime artifacts ──────────────────────────────────────────────────
+/tmp/
+*.log
+/verify-*.log

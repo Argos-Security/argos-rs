@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [ main  ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: cargo test
+        run: cargo test --no-fail-fast
+
+  integration:
+    name: Integration · ${{ matrix.framework }}
+    runs-on: ubuntu-latest
+    needs: unit
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - framework: actix
+            port: 18601
+          - framework: axum
+            port: 18602
+          - framework: rocket
+            port: 18603
+          - framework: warp
+            port: 18604
+          - framework: tide
+            port: 18605
+          - framework: loco
+            port: 18606
+          - framework: poem
+            port: 18607
+          - framework: salvo
+            port: 18608
+    env:
+      ARGOS_API_KEY: ${{ secrets.ARGOS_TEST_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: test-apps
+      - name: Build app
+        working-directory: test-apps
+        run: cargo build -p argos-test-${{ matrix.framework }}
+      - name: Boot + smoke + block
+        working-directory: test-apps
+        run: |
+          PORT=${{ matrix.port }} ./target/debug/argos-test-${{ matrix.framework }} > /tmp/app.log 2>&1 &
+          PID=$!
+          for _ in $(seq 1 60); do
+            ss -ltn 2>/dev/null | grep -q ":${{ matrix.port }}" && break
+            sleep 0.5
+          done
+          sleep 4
+          bash _scripts/smoke.sh ${{ matrix.port }} "rust/${{ matrix.framework }}"
+          if [[ -n "${ARGOS_API_KEY:-}" ]]; then
+            bash _scripts/block-fresh.sh ${{ matrix.port }} "rust/${{ matrix.framework }}"
+          fi
+          kill $PID 2>/dev/null || true
+          tail -20 /tmp/app.log

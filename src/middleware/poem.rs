@@ -94,7 +94,20 @@ impl<E: Endpoint> Endpoint for ArgosEndpoint<E> {
             .filter_map(|(k, v)| v.to_str().ok().map(|v| (k.to_string(), v.to_string())))
             .collect();
         let method  = req.method().to_string();
-        let payload = build_payload(&method, &path, &client_ip, &user_id, headers, "", "");
+        let content_type = headers.get("content-type")
+            .or_else(|| headers.get("Content-Type"))
+            .cloned()
+            .unwrap_or_default();
+
+        // Read body for inspection, then rebuild request so downstream
+        // handler can still read it.
+        let (parts, body) = req.into_parts();
+        let body_bytes = body.into_bytes().await.unwrap_or_default();
+        let body_str   = std::str::from_utf8(&body_bytes).unwrap_or("").to_string();
+        let new_body   = poem::Body::from(body_bytes);
+        let req        = poem::Request::from_parts(parts, new_body);
+
+        let payload = build_payload(&method, &path, &client_ip, &user_id, headers, &body_str, &content_type);
 
         let mut metadata = HashMap::new();
         metadata.insert("source".into(), "middleware-poem".into());

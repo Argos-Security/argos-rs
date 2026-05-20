@@ -1,5 +1,6 @@
 [workspace]
 members = [".", "todo"]
+exclude = ["test-apps"]
 resolver = "2"
 
 [package]

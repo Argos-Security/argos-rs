@@ -1,0 +1,16 @@
+[package]
+name = "argos-test-warp"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "argos-test-warp"
+path = "src/main.rs"
+
+[dependencies]
+argos-sdk = { workspace = true, features = ["warp"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+warp = "0.3"
+bytes = "1"

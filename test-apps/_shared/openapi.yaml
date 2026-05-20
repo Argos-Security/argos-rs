@@ -1,0 +1,168 @@
+openapi: 3.0.3
+info:
+  title: Argos Test Todo API
+  description: |
+    The OpenAPI spec that the Argos SpecValidator validates against for every
+    test app under `sdk/test/`. Upload this to the dashboard (or via the
+    `POST /api/v1/dashboard/environments/{id}/api-spec` endpoint) to switch
+    every test app's SpecValidator from "dormant" to "active" mode.
+
+    All test apps expose exactly these three routes — they must match this
+    document or the validator will produce violations.
+  version: 1.0.0
+  contact:
+    name: Argos SDK Test Suite
+
+servers:
+  - url: http://localhost:18001
+    description: Generic test server (each framework uses a different port)
+
+paths:
+  /:
+    get:
+      summary: Health probe
+      operationId: getRoot
+      responses:
+        '200':
+          description: Server is up
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, framework]
+                properties:
+                  ok:
+                    type: boolean
+                  framework:
+                    type: string
+                    example: gin
+
+  /api/todos:
+    get:
+      summary: List all todos
+      operationId: listTodos
+      responses:
+        '200':
+          description: Array of todos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Todo'
+
+    post:
+      summary: Create a new todo
+      operationId: createTodo
+      requestBody:
+        required: true
+        description: A todo item. Must contain a non-empty `text` string.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTodoRequest'
+            examples:
+              valid:
+                summary: Valid request
+                value:
+                  text: Buy milk
+              invalidExtraField:
+                summary: Extra field — should trigger SpecValidator
+                value:
+                  text: Buy milk
+                  rogue: "this field is not in the schema"
+      responses:
+        '200':
+          description: Todo was created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+        '400':
+          description: Malformed body
+        '403':
+          description: Blocked by Argos (XSS, SQLi, etc.)
+
+  /api/todos/{id}:
+    patch:
+      summary: Update a todo (mark complete)
+      operationId: updateTodo
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [completed]
+              properties:
+                completed:
+                  type: boolean
+      responses:
+        '200':
+          description: Updated todo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+        '404':
+          description: Todo not found
+
+    delete:
+      summary: Delete a todo
+      operationId: deleteTodo
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+
+components:
+  schemas:
+    Todo:
+      type: object
+      required: [id, text, completed]
+      properties:
+        id:
+          type: integer
+          example: 1
+        text:
+          type: string
+          example: Learn Argos
+          maxLength: 500
+        completed:
+          type: boolean
+          example: false
+
+    CreateTodoRequest:
+      type: object
+      required: [text]
+      additionalProperties: false
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: |
+            The todo text. SpecValidator enforces:
+            • non-empty (minLength 1)
+            • max 500 chars
+            • no extra fields (additionalProperties: false)
