@@ -1,5 +1,5 @@
 use std::time::Duration;
-use argos_sdk::core::BlocklistCache;
+use argos_sdk::domain::caching::BlocklistCache;
 
 #[test]
 fn test_miss_on_empty() {

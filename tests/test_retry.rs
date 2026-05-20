@@ -1,5 +1,5 @@
 use std::time::Duration;
-use argos_sdk::core::RetryCalculator;
+use argos_sdk::domain::resilience::RetryCalculator;
 use argos_sdk::ArgosConfig;
 
 fn calculator() -> RetryCalculator {

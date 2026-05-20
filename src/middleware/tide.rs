@@ -22,7 +22,7 @@ use serde_json::json;
 use tide::{Next, Request, Response, Result, StatusCode};
 use tokio::runtime::{Handle, Runtime};
 
-use crate::client::ArgosClient;
+use crate::ArgosClient;
 use crate::middleware::{build_payload, MiddlewareConfig, Mode};
 use crate::utils::extract_client_ip;
 
@@ -59,7 +59,7 @@ where
 /// it directly from an `#[async_std::main]` panics with "there is no reactor
 /// running." This helper builds the client on the SDK's dedicated Tokio
 /// runtime so it works regardless of the host runtime.
-pub async fn build_client(config: crate::ArgosConfig) -> std::result::Result<ArgosClient, crate::errors::ArgosError> {
+pub async fn build_client(config: crate::ArgosConfig) -> std::result::Result<ArgosClient, crate::ArgosError> {
     on_tokio(async move { ArgosClient::new(config).await }).await
 }
 

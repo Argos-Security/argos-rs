@@ -23,7 +23,7 @@ use bytes::Bytes;
 use serde_json::json;
 use warp::{http::StatusCode, reject::Rejection, reply::{json as wjson, with_status}, Filter, Reply};
 
-use crate::client::ArgosClient;
+use crate::ArgosClient;
 use crate::middleware::{build_payload, MiddlewareConfig, Mode};
 use crate::utils::extract_client_ip;
 
@@ -200,13 +200,18 @@ pub struct ArgosBlocked {
 }
 impl warp::reject::Reject for ArgosBlocked {}
 
-/// Handle `ArgosBlocked` rejections and return a proper 403 JSON response.
-pub async fn handle_argos_rejection(err: Rejection) -> Result<impl Reply, Infallible> {
+/// Handle `ArgosBlocked` rejections and return a proper 403 JSON response
+/// with the standard `X-Argos-Verdict` / `X-Argos-Reason` headers that the
+/// other SDK middlewares set.
+pub async fn handle_argos_rejection(err: Rejection) -> Result<Box<dyn Reply>, Infallible> {
     if let Some(blocked) = err.find::<ArgosBlocked>() {
         let body = json!({"error": "blocked", "reason": blocked.reason});
-        Ok(with_status(wjson(&body), StatusCode::FORBIDDEN))
+        let reply = with_status(wjson(&body), StatusCode::FORBIDDEN);
+        let reply = warp::reply::with_header(reply, "X-Argos-Verdict", "BLOCK");
+        let reply = warp::reply::with_header(reply, "X-Argos-Reason", blocked.reason.clone());
+        Ok(Box::new(reply))
     } else {
         let body = json!({"error": "not_found"});
-        Ok(with_status(wjson(&body), StatusCode::NOT_FOUND))
+        Ok(Box::new(with_status(wjson(&body), StatusCode::NOT_FOUND)))
     }
 }

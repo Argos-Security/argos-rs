@@ -32,7 +32,7 @@ use actix_web::{
 use futures_util::{future::LocalBoxFuture, StreamExt};
 use serde_json::json;
 
-use crate::client::ArgosClient;
+use crate::ArgosClient;
 use crate::middleware::{build_payload, MiddlewareConfig, Mode};
 use crate::utils::extract_client_ip;
 
