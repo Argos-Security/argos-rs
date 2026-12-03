@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability
+    url: mailto:support@argossecops.com
+    about: Do not open a public issue. Email support@argossecops.com with the subject SECURITY.
+  - name: General support
+    url: mailto:support@argossecops.com
+    about: Questions about installation, configuration, or the hosted service.

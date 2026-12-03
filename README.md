@@ -171,4 +171,4 @@ See [docs/architecture.md](docs/architecture.md),
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Copyright (C) 2026 Argos-Security <@argossecops.com>.
+MIT. See [LICENSE](LICENSE). Copyright (C) 2026 Argos-Security <contact@argossecops.com>.
