@@ -20,7 +20,6 @@ use std::collections::HashMap;
 use rocket::{
     fairing::{Fairing, Info, Kind},
     http::{ContentType, Status},
-    request::{FromRequest, Outcome},
     Data, Request, Response,
 };
 use serde_json::json;
