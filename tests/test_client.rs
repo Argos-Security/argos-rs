@@ -72,7 +72,7 @@ async fn test_ingest_401_returns_auth_error() {
 
 #[tokio::test]
 async fn test_is_blocked_cache_hit() {
-    let server = StrictServer::start().await;
+    let server = StrictServer::blocked().await;
     let client = make_client(&server, false).await;
 
     let (b1, _) = client.is_blocked("1.2.3.4").await.unwrap();
