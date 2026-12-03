@@ -23,6 +23,8 @@ pub struct Event {
     pub payload: Option<HashMap<String, Value>>,
     pub decision: Option<Decision>,
     pub anomaly_score: Option<f64>,
+    /// Contract `reason` field (also used for the BLOCK explanation).
+    pub reason: Option<String>,
 }
 
 impl Event {
@@ -40,6 +42,14 @@ impl Event {
 
     pub fn is_blocked(&self) -> bool {
         self.get_verdict() == "BLOCK"
+    }
+
+    /// Explanation for the verdict, from the contract `reason` field or the
+    /// nested decision.
+    pub fn get_reason(&self) -> Option<String> {
+        self.reason
+            .clone()
+            .or_else(|| self.decision.as_ref().and_then(|d| d.reason.clone()))
     }
 }
 

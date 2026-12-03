@@ -8,7 +8,7 @@ use crate::application::services::{ResponseInterpreter, SpecValidationService};
 use crate::domain::caching::BlocklistCache;
 use crate::domain::configuration::ArgosConfig;
 use crate::domain::errors::ArgosError;
-use crate::domain::events::normalize_metadata;
+use crate::domain::events::{normalize_metadata, normalize_payload};
 use crate::domain::models::Event;
 use crate::domain::resilience::CircuitBreaker;
 use crate::domain::validation::validate_metadata;
@@ -60,10 +60,11 @@ impl IngestEventUseCase {
         let env_id_str = self.env_id.read().unwrap().clone();
         let mut meta = normalize_metadata(&payload, metadata, env_id_str.as_deref());
         validate_metadata(&meta)?;
-        self.attach_spec_validation(&payload, &mut meta).await;
+        let normalized = normalize_payload(&payload, &meta)?;
+        self.attach_spec_validation(&normalized, &mut meta).await;
 
         let req = TransportRequest::new(reqwest::Method::POST, "/api/v1/ingest")
-            .with_body(json!({ "payload": payload, "metadata": meta }));
+            .with_body(json!({ "payload": normalized.clone(), "metadata": meta }));
         let res = self.transport.send(req).await?;
 
         let (status, text) = ResponseInterpreter::interpret_ingest(res)?;
@@ -76,7 +77,7 @@ impl IngestEventUseCase {
         } else {
             serde_json::from_str::<Event>(&text)?
         };
-        event.payload = Some(payload);
+        event.payload = Some(normalized);
 
         if self.config.auto_block_on_block && event.is_blocked() {
             self.queue_auto_block(&meta).await;

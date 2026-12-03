@@ -29,7 +29,6 @@ use axum::{
     http::{header, StatusCode},
     response::{IntoResponse, Response},
 };
-use bytes::Bytes;
 use http_body_util::BodyExt;
 use serde_json::json;
 use tower::{Layer, Service};
@@ -153,7 +152,9 @@ where
                     Some(metadata),
                 ).await {
                     if event.is_blocked() {
-                        return Ok(blocked_response("request blocked by Argos"));
+                        return Ok(blocked_response(
+                            &event.get_reason().unwrap_or_else(|| "request blocked by Argos".into()),
+                        ));
                     }
                 }
             } else {
