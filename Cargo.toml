@@ -10,9 +10,8 @@ edition = "2021"
 description = "Argos Security SDK for Rust — real-time threat detection and IP blocking"
 license = "MIT"
 repository = "https://github.com/Argos-Security/argos-rs"
-homepage = "https://github.com/Argos-Security/argos-rs"
 readme = "README.md"
-include = ["src/**/*", "Cargo.toml", "README.md", "LICENSE"]
+include = ["src/**/*", "Cargo.toml", "README.md", "LICENSE", "CHANGELOG.md", "docs/**/*"]
 keywords = ["security", "middleware", "xss", "waf", "argos"]
 categories = ["web-programming", "network-programming"]
 
@@ -83,6 +82,10 @@ poem = { version = "3", optional = true }
 
 # Salvo
 salvo = { version = "0.72", optional = true }
+
+[[example]]
+name = "demo"
+required-features = ["axum"]
 
 [dev-dependencies]
 tokio       = { version = "1",   features = ["full"] }
