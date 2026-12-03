@@ -21,5 +21,13 @@ All notable changes to `argos-sdk` are documented here. This project follows
 ### Fixed
 - BLOCK responses now carry the service's reason instead of a generic string.
 - Removed unused imports and the unused `wiremock` dev-dependency.
+- Clippy on the stable-channel toolchain: the leap-year arithmetic in the
+  timestamp builder uses `u64::is_multiple_of` instead of `% n == 0`, clearing
+  `clippy::manual_is_multiple_of` under `-D warnings`.
+
+### Toolchain
+- Declared `rust-version = "1.88"` (the highest MSRV among the resolved
+  dependency graph; `u64::is_multiple_of` is stable since 1.87) and added an
+  MSRV check job to CI.
 
 [1.0.0]: https://github.com/Argos-Security/argos-rs/releases/tag/v1.0.0
