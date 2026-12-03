@@ -85,7 +85,8 @@ fn epoch_to_parts(secs: u64) -> (u64, u64, u64, u64, u64, u64) {
     let y1   = (rem / 365).min(3);
     let year = y400 * 400 + y100 * 100 + y4 * 4 + y1 + 1970;
     let yday = rem - y1 * 365;
-    let is_leap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
+    let is_leap =
+        (year.is_multiple_of(4) && !year.is_multiple_of(100)) || year.is_multiple_of(400);
     let months: &[u64] = if is_leap {
         &[31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
     } else {
