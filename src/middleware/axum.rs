@@ -181,6 +181,7 @@ fn blocked_response(reason: &str) -> Response {
         [
             (header::CONTENT_TYPE, "application/json"),
             (header::HeaderName::from_static("x-argos-verdict"), "BLOCK"),
+            (header::HeaderName::from_static("x-argos-reason"), reason),
         ],
         body,
     ).into_response()

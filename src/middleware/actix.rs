@@ -187,8 +187,11 @@ where
                     Some(metadata),
                 ).await {
                     Ok(event) if event.is_blocked() => {
+                        let reason = event
+                            .get_reason()
+                            .unwrap_or_else(|| "request blocked by Argos".into());
                         return Ok(req.into_response(
-                            blocked_http_response("request blocked by Argos")
+                            blocked_http_response(&reason)
                         ).map_into_boxed_body());
                     }
                     _ => {}

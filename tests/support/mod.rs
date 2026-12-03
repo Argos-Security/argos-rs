@@ -1,3 +1,7 @@
+// Each integration-test crate compiles this module independently and uses a
+// different subset of it, so unused-item lints would otherwise fire.
+#![allow(dead_code)]
+
 // Strict stand-in for the Argos ingestion service, used by the ingest tests.
 //
 // It enforces the contract in CONTRACT.md: X-API-Key + X-Environment-ID and no
@@ -40,6 +44,7 @@ pub enum Behavior {
 struct Ctx {
     captured: Arc<Mutex<Vec<CapturedRequest>>>,
     behavior: Behavior,
+    blocklist_blocked: bool,
 }
 
 pub struct StrictServer {
@@ -59,9 +64,18 @@ impl StrictServer {
         Self::with_behavior(Behavior::Normal).await
     }
 
+    /// A server whose blocklist check reports the IP as blocked.
+    pub async fn blocked() -> Self {
+        Self::with_blocklist(Behavior::Normal, true).await
+    }
+
     pub async fn with_behavior(behavior: Behavior) -> Self {
+        Self::with_blocklist(behavior, false).await
+    }
+
+    async fn with_blocklist(behavior: Behavior, blocklist_blocked: bool) -> Self {
         let captured = Arc::new(Mutex::new(Vec::new()));
-        let ctx = Ctx { captured: captured.clone(), behavior };
+        let ctx = Ctx { captured: captured.clone(), behavior, blocklist_blocked };
 
         let app = Router::new()
             .route("/api/v1/ingest", post(ingest))
@@ -233,7 +247,11 @@ async fn blocklist_check(State(ctx): State<Ctx>) -> impl IntoResponse {
         body: None,
         raw_body: String::new(),
     });
-    (StatusCode::OK, Json(json!({ "blocked": true, "reason": "test" })))
+    let blocked = ctx.blocklist_blocked;
+    (
+        StatusCode::OK,
+        Json(json!({ "blocked": blocked, "reason": if blocked { "test" } else { "" } })),
+    )
 }
 
 async fn fallback() -> impl IntoResponse {
