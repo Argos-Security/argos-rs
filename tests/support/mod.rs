@@ -79,6 +79,11 @@ impl StrictServer {
 
         let app = Router::new()
             .route("/api/v1/ingest", post(ingest))
+            .route(
+                "/api/v1/admin/blocklist",
+                get(list_blocklist).post(create_block),
+            )
+            .route("/api/v1/admin/blocklist/:id", axum::routing::delete(delete_block))
             .route("/api/v1/admin/blocklist/ip/check", get(blocklist_check))
             .fallback(fallback)
             .with_state(ctx);
@@ -252,6 +257,33 @@ async fn blocklist_check(State(ctx): State<Ctx>) -> impl IntoResponse {
         StatusCode::OK,
         Json(json!({ "blocked": blocked, "reason": if blocked { "test" } else { "" } })),
     )
+}
+
+async fn create_block() -> impl IntoResponse {
+    (
+        StatusCode::OK,
+        Json(json!({
+            "id": "blk_1",
+            "type": "ip",
+            "value": "203.0.113.9",
+            "reason": "test",
+            "environment_id": "00000000-0000-0000-0000-000000000000",
+        })),
+    )
+}
+
+async fn list_blocklist() -> impl IntoResponse {
+    Json(json!([{
+        "id": "blk_1",
+        "type": "ip",
+        "value": "203.0.113.9",
+        "reason": "test",
+        "environment_id": "00000000-0000-0000-0000-000000000000",
+    }]))
+}
+
+async fn delete_block() -> impl IntoResponse {
+    (StatusCode::OK, Json(json!({ "ok": true })))
 }
 
 async fn fallback() -> impl IntoResponse {
