@@ -27,6 +27,18 @@ jobs:
       - name: Clippy (tested middleware features)
         run: cargo clippy --features axum,actix-web --all-targets -- -D warnings
 
+  msrv:
+    name: MSRV · 1.88
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.88.0
+      - uses: Swatinem/rust-cache@v2
+      - name: cargo check (default features)
+        run: cargo check --locked --all-targets
+      - name: cargo check (tested middleware features)
+        run: cargo check --locked --features axum,actix-web --all-targets
+
   test:
     name: Test · ${{ matrix.rust }} · ${{ matrix.features || 'default' }}
     runs-on: ubuntu-latest
