@@ -1,12 +1,15 @@
 name: Release
 
-# Tag-only: no pull_request trigger means a PR can never publish.
+# Tag-only. The SDK source is approved for publication, so the tag runs the
+# full test suite and publishes to crates.io. The crate metadata credits
+# Mohamed Salahy as the author and the Argos-Security organisation as the
+# source, with no link to a private repository.
 on:
   push:
     tags: [ 'v*' ]
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   CARGO_TERM_COLOR: always
@@ -42,3 +45,7 @@ jobs:
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
         run: cargo publish
+      - name: Create the matching GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
