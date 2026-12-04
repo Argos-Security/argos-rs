@@ -66,7 +66,7 @@ actix-http = { version = "3", optional = true }
 futures-util = { version = "0.3", optional = true }
 
 # Axum / Loco (tower-based)
-axum            = { version = "0.7", optional = true }
+axum            = { version = "0.8", optional = true }
 tower           = { version = "0.4", optional = true }
 tower-layer     = { version = "0.3", optional = true }
 http            = { version = "1",   optional = true }
@@ -96,7 +96,7 @@ required-features = ["axum"]
 [dev-dependencies]
 tokio       = { version = "1",   features = ["full"] }
 actix-web   = "4"
-axum        = "0.7"
+axum        = "0.8"
 tower       = { version = "0.4", features = ["util"] }
 http        = "1"
 bytes       = "1"
