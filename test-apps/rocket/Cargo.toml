@@ -8,7 +8,7 @@ name = "argos-test-rocket"
 path = "src/main.rs"
 
 [dependencies]
-argos-sdk = { workspace = true, features = ["rocket"] }
+argossecops-sdk = { workspace = true, features = ["rocket"] }
 serde = { workspace = true }
 serde_json = { workspace = true }
 tokio = { workspace = true }

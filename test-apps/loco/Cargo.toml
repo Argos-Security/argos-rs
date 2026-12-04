@@ -13,7 +13,7 @@ name = "argos-test-loco"
 path = "src/main.rs"
 
 [dependencies]
-argos-sdk = { workspace = true, features = ["loco"] }
+argossecops-sdk = { workspace = true, features = ["loco"] }
 serde = { workspace = true }
 serde_json = { workspace = true }
 tokio = { workspace = true }

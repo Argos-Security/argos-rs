@@ -8,7 +8,7 @@ name = "argos-test-tide"
 path = "src/main.rs"
 
 [dependencies]
-argos-sdk = { workspace = true, features = ["tide"] }
+argossecops-sdk = { workspace = true, features = ["tide"] }
 serde = { workspace = true }
 serde_json = { workspace = true }
 tide = "0.16"

@@ -11,13 +11,16 @@ Salvo**, each behind an optional Cargo feature.
 
 ## Install
 
+The crate is published as `argossecops-sdk`; the library target is still
+`argos_sdk`, so imports do not change.
+
 ```toml
 [dependencies]
 # Core client only
-argos-sdk = "1.0"
+argossecops-sdk = "1.0"
 
 # With a framework middleware
-argos-sdk = { version = "1.0", features = ["axum"] }
+argossecops-sdk = { version = "1.0", features = ["axum"] }
 ```
 
 Features: `actix-web`, `axum`, `rocket`, `warp`, `tide`, `loco`, `poem`,

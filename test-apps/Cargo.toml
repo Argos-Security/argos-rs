@@ -12,7 +12,7 @@ members = [
 ]
 
 [workspace.dependencies]
-argos-sdk = { path = ".." }
+argossecops-sdk = { path = ".." }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tokio = { version = "1", features = ["full"] }

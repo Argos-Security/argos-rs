@@ -4,19 +4,22 @@ exclude = ["test-apps"]
 resolver = "2"
 
 [package]
-name = "argos-sdk"
+name = "argossecops-sdk"
 version = "1.0.0"
 edition = "2021"
 rust-version = "1.88"
 description = "Argos Security SDK for Rust: real-time threat detection and IP blocking"
 license = "MIT"
 homepage = "https://www.argossecops.com/docs"
-documentation = "https://docs.rs/argos-sdk"
+documentation = "https://docs.rs/argossecops-sdk"
 authors = ["Mohamed Salahy <salahi@argossecops.com>"]
 readme = "README.md"
 include = ["src/**/*", "Cargo.toml", "README.md", "LICENSE", "CHANGELOG.md", "docs/**/*"]
 keywords = ["security", "middleware", "xss", "waf", "argos"]
 categories = ["web-programming", "network-programming"]
+
+[lib]
+name = "argos_sdk"
 
 [features]
 default = []
