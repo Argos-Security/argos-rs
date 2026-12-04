@@ -12,4 +12,4 @@ argossecops-sdk = { workspace = true, features = ["salvo"] }
 serde = { workspace = true }
 serde_json = { workspace = true }
 tokio = { workspace = true }
-salvo = "0.72"
+salvo = "0.89"
