@@ -1,5 +1,7 @@
 # Argos Security SDK for Rust
 
+[![CI](https://github.com/Argos-Security/argos-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/Argos-Security/argos-rs/actions/workflows/ci.yml)
+
 Real-time threat detection and blocklist enforcement for Rust HTTP services.
 The SDK sends every monitored request to the Argos ingestion API, turns a
 `BLOCK` verdict into `403`, and can cache/auto-block offending IPs.
