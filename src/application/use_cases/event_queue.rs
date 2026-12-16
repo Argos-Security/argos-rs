@@ -24,7 +24,11 @@ pub struct EventQueueUseCase {
 }
 
 impl EventQueueUseCase {
-    pub fn new(config: ArgosConfig, ingest: Arc<IngestEventUseCase>, diag: Arc<dyn Diagnostics>) -> Self {
+    pub fn new(
+        config: ArgosConfig,
+        ingest: Arc<IngestEventUseCase>,
+        diag: Arc<dyn Diagnostics>,
+    ) -> Self {
         Self {
             config,
             ingest,
@@ -52,8 +56,10 @@ impl EventQueueUseCase {
         let mut out = Vec::new();
         for ev in drained {
             match self.ingest.execute(ev.payload, Some(ev.metadata)).await {
-                Ok(e)  => out.push(e),
-                Err(e) => self.diag.warn(&format!("[Argos] flush_queue ingest error: {e}")),
+                Ok(e) => out.push(e),
+                Err(e) => self
+                    .diag
+                    .warn(&format!("[Argos] flush_queue ingest error: {e}")),
             }
         }
         out

@@ -75,7 +75,11 @@ impl StrictServer {
 
     async fn with_blocklist(behavior: Behavior, blocklist_blocked: bool) -> Self {
         let captured = Arc::new(Mutex::new(Vec::new()));
-        let ctx = Ctx { captured: captured.clone(), behavior, blocklist_blocked };
+        let ctx = Ctx {
+            captured: captured.clone(),
+            behavior,
+            blocklist_blocked,
+        };
 
         let app = Router::new()
             .route("/api/v1/ingest", post(ingest))
@@ -83,7 +87,10 @@ impl StrictServer {
                 "/api/v1/admin/blocklist",
                 get(list_blocklist).post(create_block),
             )
-            .route("/api/v1/admin/blocklist/:id", axum::routing::delete(delete_block))
+            .route(
+                "/api/v1/admin/blocklist/:id",
+                axum::routing::delete(delete_block),
+            )
             .route("/api/v1/admin/blocklist/ip/check", get(blocklist_check))
             .fallback(fallback)
             .with_state(ctx);
@@ -94,7 +101,11 @@ impl StrictServer {
             let _ = axum::serve(listener, app).await;
         });
 
-        Self { base_url: format!("http://{addr}"), captured, handle }
+        Self {
+            base_url: format!("http://{addr}"),
+            captured,
+            handle,
+        }
     }
 
     pub async fn ingest_requests(&self) -> Vec<CapturedRequest> {
@@ -149,9 +160,7 @@ async fn ingest(State(ctx): State<Ctx>, headers: HeaderMap, body: Bytes) -> impl
                 Json(json!({ "error": "boom" })),
             )
         }
-        Behavior::ForbiddenEmpty => {
-            return (StatusCode::FORBIDDEN, Json(json!({})))
-        }
+        Behavior::ForbiddenEmpty => return (StatusCode::FORBIDDEN, Json(json!({}))),
         Behavior::Normal => {}
     }
 

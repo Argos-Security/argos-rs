@@ -1,6 +1,6 @@
-use std::time::Duration;
 use argos_sdk::domain::resilience::RetryCalculator;
 use argos_sdk::ArgosConfig;
+use std::time::Duration;
 
 fn calculator() -> RetryCalculator {
     RetryCalculator::new(&ArgosConfig::new("k"))
@@ -21,7 +21,11 @@ fn test_delay_does_not_exceed_max() {
     let rc = calculator();
     for attempt in 1..=20 {
         let delay = rc.calculate_delay(attempt);
-        assert!(delay <= Duration::from_secs(33), "delay exceeded max at attempt {}", attempt);
+        assert!(
+            delay <= Duration::from_secs(33),
+            "delay exceeded max at attempt {}",
+            attempt
+        );
     }
 }
 
@@ -29,6 +33,6 @@ fn test_delay_does_not_exceed_max() {
 fn test_first_attempt_is_reasonable() {
     let rc = calculator();
     let d = rc.calculate_delay(1);
-    assert!(d >= Duration::from_millis(400));  // at least 400 ms
-    assert!(d <= Duration::from_millis(700));  // at most 700 ms with jitter
+    assert!(d >= Duration::from_millis(400)); // at least 400 ms
+    assert!(d <= Duration::from_millis(700)); // at most 700 ms with jitter
 }

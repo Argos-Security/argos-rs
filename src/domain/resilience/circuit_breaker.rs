@@ -49,7 +49,9 @@ impl CircuitBreaker {
     pub fn record_failure(&mut self) {
         self.failure_count += 1;
         if self.failure_count >= self.threshold {
-            self.state = State::Open { opened_at: Instant::now() };
+            self.state = State::Open {
+                opened_at: Instant::now(),
+            };
         }
     }
 }

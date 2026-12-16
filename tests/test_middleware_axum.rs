@@ -27,7 +27,10 @@ fn app(client: ArgosClient) -> Router {
     Router::new()
         .route("/", get(|| async { "ok" }))
         .route("/health", get(|| async { "healthy" }))
-        .route("/api/todos", post(|body: String| async move { format!("got:{body}") }))
+        .route(
+            "/api/todos",
+            post(|body: String| async move { format!("got:{body}") }),
+        )
         .layer(ArgosLayer::new(
             client,
             MiddlewareConfig::new().mode(Mode::Sync),
@@ -115,6 +118,8 @@ async fn body_is_forwarded_to_the_handler() {
         .unwrap();
 
     assert_eq!(res.status(), StatusCode::OK);
-    let bytes = axum::body::to_bytes(res.into_body(), usize::MAX).await.unwrap();
+    let bytes = axum::body::to_bytes(res.into_body(), usize::MAX)
+        .await
+        .unwrap();
     assert_eq!(String::from_utf8_lossy(&bytes), format!("got:{body}"));
 }

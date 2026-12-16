@@ -58,10 +58,28 @@ impl ArgosConfig {
         }
     }
 
-    pub fn base_url(mut self, url: impl Into<String>) -> Self { self.base_url = url.into(); self }
-    pub fn environment_id(mut self, id: impl Into<String>) -> Self { self.environment_id = Some(id.into()); self }
-    pub fn timeout(mut self, t: Duration) -> Self { self.timeout = t; self }
-    pub fn max_retries(mut self, n: u32) -> Self { self.max_retries = n; self }
-    pub fn auto_block_on_block(mut self, v: bool) -> Self { self.auto_block_on_block = v; self }
-    pub fn blocklist_cache_ttl(mut self, ttl: Duration) -> Self { self.blocklist_cache_ttl = ttl; self }
+    pub fn base_url(mut self, url: impl Into<String>) -> Self {
+        self.base_url = url.into();
+        self
+    }
+    pub fn environment_id(mut self, id: impl Into<String>) -> Self {
+        self.environment_id = Some(id.into());
+        self
+    }
+    pub fn timeout(mut self, t: Duration) -> Self {
+        self.timeout = t;
+        self
+    }
+    pub fn max_retries(mut self, n: u32) -> Self {
+        self.max_retries = n;
+        self
+    }
+    pub fn auto_block_on_block(mut self, v: bool) -> Self {
+        self.auto_block_on_block = v;
+        self
+    }
+    pub fn blocklist_cache_ttl(mut self, ttl: Duration) -> Self {
+        self.blocklist_cache_ttl = ttl;
+        self
+    }
 }

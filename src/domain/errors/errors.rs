@@ -3,10 +3,19 @@ use thiserror::Error;
 #[derive(Debug, Error)]
 pub enum ArgosError {
     #[error("Authentication error (HTTP {status}): {message}")]
-    Authentication { message: String, status: u16, body: String },
+    Authentication {
+        message: String,
+        status: u16,
+        body: String,
+    },
 
     #[error("Rate limit exceeded (HTTP {status}): retry after {retry_after}s")]
-    RateLimit { message: String, status: u16, body: String, retry_after: f64 },
+    RateLimit {
+        message: String,
+        status: u16,
+        body: String,
+        retry_after: f64,
+    },
 
     #[error("Circuit breaker is open — requests paused temporarily")]
     CircuitOpen,
@@ -15,10 +24,18 @@ pub enum ArgosError {
     Timeout(String),
 
     #[error("Server error (HTTP {status}): {message}")]
-    Server { message: String, status: u16, body: String },
+    Server {
+        message: String,
+        status: u16,
+        body: String,
+    },
 
     #[error("API error (HTTP {status}): {message}")]
-    Api { message: String, status: u16, body: String },
+    Api {
+        message: String,
+        status: u16,
+        body: String,
+    },
 
     #[error("HTTP client error: {0}")]
     Http(#[from] reqwest::Error),

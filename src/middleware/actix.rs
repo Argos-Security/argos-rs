@@ -19,10 +19,10 @@
 //! }
 //! ```
 
+use std::collections::HashMap;
 use std::future::{ready, Ready};
 use std::rc::Rc;
 use std::sync::Arc;
-use std::collections::HashMap;
 
 use actix_web::{
     body::{BoxBody, MessageBody},
@@ -32,9 +32,9 @@ use actix_web::{
 use futures_util::{future::LocalBoxFuture, StreamExt};
 use serde_json::json;
 
-use crate::ArgosClient;
 use crate::middleware::{build_payload, MiddlewareConfig, Mode};
 use crate::utils::extract_client_ip;
+use crate::ArgosClient;
 
 // ─── Factory ──────────────────────────────────────────────────────────────────
 
@@ -45,7 +45,10 @@ pub struct ArgosMiddlewareFactory {
 
 impl ArgosMiddlewareFactory {
     pub fn new(client: ArgosClient, config: MiddlewareConfig) -> Self {
-        Self { client, config: Arc::new(config) }
+        Self {
+            client,
+            config: Arc::new(config),
+        }
     }
 }
 
@@ -55,17 +58,17 @@ where
     S::Future: 'static,
     B: MessageBody + 'static,
 {
-    type Response  = ServiceResponse<BoxBody>;
-    type Error     = Error;
+    type Response = ServiceResponse<BoxBody>;
+    type Error = Error;
     type InitError = ();
     type Transform = ArgosMiddlewareService<S>;
-    type Future    = Ready<Result<Self::Transform, Self::InitError>>;
+    type Future = Ready<Result<Self::Transform, Self::InitError>>;
 
     fn new_transform(&self, service: S) -> Self::Future {
         ready(Ok(ArgosMiddlewareService {
             service: Rc::new(service),
-            client:  self.client.clone(),
-            config:  self.config.clone(),
+            client: self.client.clone(),
+            config: self.config.clone(),
         }))
     }
 }
@@ -74,8 +77,8 @@ where
 
 pub struct ArgosMiddlewareService<S> {
     service: Rc<S>,
-    client:  ArgosClient,
-    config:  Arc<MiddlewareConfig>,
+    client: ArgosClient,
+    config: Arc<MiddlewareConfig>,
 }
 
 impl<S, B> Service<ServiceRequest> for ArgosMiddlewareService<S>
@@ -85,31 +88,41 @@ where
     B: MessageBody + 'static,
 {
     type Response = ServiceResponse<BoxBody>;
-    type Error    = Error;
-    type Future   = LocalBoxFuture<'static, Result<Self::Response, Self::Error>>;
+    type Error = Error;
+    type Future = LocalBoxFuture<'static, Result<Self::Response, Self::Error>>;
 
     forward_ready!(service);
 
     fn call(&self, mut req: ServiceRequest) -> Self::Future {
         let service = Rc::clone(&self.service);
-        let client  = self.client.clone();
-        let config  = self.config.clone();
+        let client = self.client.clone();
+        let config = self.config.clone();
 
         Box::pin(async move {
             let path = req.path().to_string();
 
             // Skip excluded paths
-            if config.exclude_paths.iter().any(|p| path.starts_with(p.as_str())) {
+            if config
+                .exclude_paths
+                .iter()
+                .any(|p| path.starts_with(p.as_str()))
+            {
                 let res = service.call(req).await?;
                 return Ok(res.map_into_boxed_body());
             }
 
             // Extract IP
             let peer = req.peer_addr().map(|a| a.ip().to_string());
-            let xff  = req.headers().get("x-forwarded-for")
-                .and_then(|v| v.to_str().ok()).map(|s| s.to_string());
-            let xri  = req.headers().get("x-real-ip")
-                .and_then(|v| v.to_str().ok()).map(|s| s.to_string());
+            let xff = req
+                .headers()
+                .get("x-forwarded-for")
+                .and_then(|v| v.to_str().ok())
+                .map(|s| s.to_string());
+            let xri = req
+                .headers()
+                .get("x-real-ip")
+                .and_then(|v| v.to_str().ok())
+                .map(|s| s.to_string());
             let client_ip = extract_client_ip(peer.as_deref(), xff.as_deref(), xri.as_deref());
 
             // Extract user id from common headers
@@ -119,8 +132,12 @@ where
             if config.check_blocklist {
                 if let Ok(status) = client.check_access(Some(&client_ip), Some(&user_id)).await {
                     if status.blocked {
-                        let reason = status.block_reason.unwrap_or_else(|| "blocked by Argos".into());
-                        return Ok(req.into_response(blocked_http_response(&reason)).map_into_boxed_body());
+                        let reason = status
+                            .block_reason
+                            .unwrap_or_else(|| "blocked by Argos".into());
+                        return Ok(req
+                            .into_response(blocked_http_response(&reason))
+                            .map_into_boxed_body());
                     }
                 }
             }
@@ -164,15 +181,21 @@ where
             };
 
             // Get content-type for JSON detection
-            let content_type = req.headers()
+            let content_type = req
+                .headers()
                 .get("content-type")
                 .and_then(|v| v.to_str().ok())
                 .unwrap_or("")
                 .to_string();
 
             let payload = build_payload(
-                &method, &path, &client_ip, &user_id,
-                headers, &body_str, &content_type,
+                &method,
+                &path,
+                &client_ip,
+                &user_id,
+                headers,
+                &body_str,
+                &content_type,
             );
 
             let mut metadata = HashMap::new();
@@ -181,29 +204,42 @@ where
             metadata.insert("schema_version".into(), "2".into());
 
             if config.mode == Mode::Sync {
-                match client.ingest(
-                    payload.as_object().unwrap().iter()
-                        .map(|(k, v)| (k.clone(), v.clone())).collect(),
-                    Some(metadata),
-                ).await {
+                match client
+                    .ingest(
+                        payload
+                            .as_object()
+                            .unwrap()
+                            .iter()
+                            .map(|(k, v)| (k.clone(), v.clone()))
+                            .collect(),
+                        Some(metadata),
+                    )
+                    .await
+                {
                     Ok(event) if event.is_blocked() => {
                         let reason = event
                             .get_reason()
                             .unwrap_or_else(|| "request blocked by Argos".into());
-                        return Ok(req.into_response(
-                            blocked_http_response(&reason)
-                        ).map_into_boxed_body());
+                        return Ok(req
+                            .into_response(blocked_http_response(&reason))
+                            .map_into_boxed_body());
                     }
                     _ => {}
                 }
             } else {
                 let client2 = client.clone();
                 tokio::spawn(async move {
-                    let _ = client2.ingest(
-                        payload.as_object().unwrap().iter()
-                            .map(|(k, v)| (k.clone(), v.clone())).collect(),
-                        Some(metadata),
-                    ).await;
+                    let _ = client2
+                        .ingest(
+                            payload
+                                .as_object()
+                                .unwrap()
+                                .iter()
+                                .map(|(k, v)| (k.clone(), v.clone()))
+                                .collect(),
+                            Some(metadata),
+                        )
+                        .await;
                 });
             }
 
@@ -217,11 +253,20 @@ where
 
 fn extract_user_id(req: &ServiceRequest, identity_header: &str) -> String {
     // Check configured identity header first
-    if let Some(v) = req.headers().get(identity_header).and_then(|v| v.to_str().ok()) {
+    if let Some(v) = req
+        .headers()
+        .get(identity_header)
+        .and_then(|v| v.to_str().ok())
+    {
         return v.to_string();
     }
     // Fallback common headers
-    for h in &["X-User-ID", "X-Auth-User-ID", "Remote-User", "X-Authenticated-User"] {
+    for h in &[
+        "X-User-ID",
+        "X-Auth-User-ID",
+        "Remote-User",
+        "X-Authenticated-User",
+    ] {
         if let Some(v) = req.headers().get(*h).and_then(|v| v.to_str().ok()) {
             return v.to_string();
         }

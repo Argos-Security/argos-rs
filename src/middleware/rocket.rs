@@ -24,9 +24,9 @@ use rocket::{
 };
 use serde_json::json;
 
-use crate::ArgosClient;
 use crate::middleware::{build_payload, MiddlewareConfig, Mode};
 use crate::utils::extract_client_ip;
+use crate::ArgosClient;
 
 pub struct ArgosFairing {
     client: ArgosClient,
@@ -35,7 +35,10 @@ pub struct ArgosFairing {
 
 impl ArgosFairing {
     pub fn new(client: ArgosClient) -> Self {
-        Self { client, config: MiddlewareConfig::default() }
+        Self {
+            client,
+            config: MiddlewareConfig::default(),
+        }
     }
 
     pub fn with_config(client: ArgosClient, config: MiddlewareConfig) -> Self {
@@ -55,23 +58,36 @@ impl Fairing for ArgosFairing {
     async fn on_request(&self, req: &mut Request<'_>, data: &mut Data<'_>) {
         let path = req.uri().path().to_string();
 
-        if self.config.exclude_paths.iter().any(|p| path.starts_with(p.as_str())) {
+        if self
+            .config
+            .exclude_paths
+            .iter()
+            .any(|p| path.starts_with(p.as_str()))
+        {
             return;
         }
 
-        let xff = req.headers().get_one("x-forwarded-for").map(|s| s.to_string());
+        let xff = req
+            .headers()
+            .get_one("x-forwarded-for")
+            .map(|s| s.to_string());
         let xri = req.headers().get_one("x-real-ip").map(|s| s.to_string());
         let peer = req.client_ip().map(|ip| ip.to_string());
         let client_ip = extract_client_ip(peer.as_deref(), xff.as_deref(), xri.as_deref());
 
-        let user_id = req.headers()
+        let user_id = req
+            .headers()
             .get_one(&self.config.identity_header)
             .unwrap_or("anonymous")
             .to_string();
 
         // Blocklist check — store result in request-local state
         if self.config.check_blocklist {
-            if let Ok(status) = self.client.check_access(Some(&client_ip), Some(&user_id)).await {
+            if let Ok(status) = self
+                .client
+                .check_access(Some(&client_ip), Some(&user_id))
+                .await
+            {
                 if status.blocked {
                     req.local_cache(|| ArgosBlockedState(true));
                     return;
@@ -89,16 +105,27 @@ impl Fairing for ArgosFairing {
             }
         }
 
-        let headers: HashMap<String, String> = req.headers().iter()
+        let headers: HashMap<String, String> = req
+            .headers()
+            .iter()
             .map(|h| (h.name.to_string(), h.value.to_string()))
             .collect();
-        let content_type = headers.get("content-type")
+        let content_type = headers
+            .get("content-type")
             .or_else(|| headers.get("Content-Type"))
             .cloned()
             .unwrap_or_default();
 
-        let method  = req.method().to_string();
-        let payload = build_payload(&method, &path, &client_ip, &user_id, headers, &body_str, &content_type);
+        let method = req.method().to_string();
+        let payload = build_payload(
+            &method,
+            &path,
+            &client_ip,
+            &user_id,
+            headers,
+            &body_str,
+            &content_type,
+        );
 
         let mut metadata = HashMap::new();
         metadata.insert("source".into(), "middleware-rocket".into());
@@ -106,10 +133,19 @@ impl Fairing for ArgosFairing {
 
         if self.config.mode == Mode::Sync {
             // Wait for the verdict synchronously so we can block here.
-            if let Ok(ev) = self.client.ingest(
-                payload.as_object().unwrap().iter().map(|(k,v)|(k.clone(),v.clone())).collect(),
-                Some(metadata),
-            ).await {
+            if let Ok(ev) = self
+                .client
+                .ingest(
+                    payload
+                        .as_object()
+                        .unwrap()
+                        .iter()
+                        .map(|(k, v)| (k.clone(), v.clone()))
+                        .collect(),
+                    Some(metadata),
+                )
+                .await
+            {
                 if ev.is_blocked() {
                     req.local_cache(|| ArgosBlockedState(true));
                 }
@@ -117,10 +153,17 @@ impl Fairing for ArgosFairing {
         } else {
             let client2 = self.client.clone();
             tokio::spawn(async move {
-                let _ = client2.ingest(
-                    payload.as_object().unwrap().iter().map(|(k,v)|(k.clone(),v.clone())).collect(),
-                    Some(metadata),
-                ).await;
+                let _ = client2
+                    .ingest(
+                        payload
+                            .as_object()
+                            .unwrap()
+                            .iter()
+                            .map(|(k, v)| (k.clone(), v.clone()))
+                            .collect(),
+                        Some(metadata),
+                    )
+                    .await;
             });
         }
     }

@@ -16,21 +16,21 @@ use crate::ports::outbound::{ArgosTransport, Diagnostics, TransportRequest};
 
 use super::BlockEntityUseCase;
 
-pub type Payload  = HashMap<String, Value>;
+pub type Payload = HashMap<String, Value>;
 pub type Metadata = HashMap<String, String>;
 
 /// Single responsibility: ingest one event. Composes metadata
 /// normalization → metadata validation → spec validation → transport →
 /// optional auto-block.
 pub struct IngestEventUseCase {
-    config:    ArgosConfig,
+    config: ArgosConfig,
     transport: Arc<dyn ArgosTransport>,
-    spec:      Arc<SpecValidationService>,
-    cache:     Arc<Mutex<BlocklistCache>>,
-    breaker:   Arc<Mutex<CircuitBreaker>>,
-    block:     Arc<BlockEntityUseCase>,
-    diag:      Arc<dyn Diagnostics>,
-    env_id:    Arc<std::sync::RwLock<Option<String>>>,
+    spec: Arc<SpecValidationService>,
+    cache: Arc<Mutex<BlocklistCache>>,
+    breaker: Arc<Mutex<CircuitBreaker>>,
+    block: Arc<BlockEntityUseCase>,
+    diag: Arc<dyn Diagnostics>,
+    env_id: Arc<std::sync::RwLock<Option<String>>>,
 }
 
 impl IngestEventUseCase {
@@ -45,7 +45,16 @@ impl IngestEventUseCase {
         diag: Arc<dyn Diagnostics>,
         env_id: Arc<std::sync::RwLock<Option<String>>>,
     ) -> Self {
-        Self { config, transport, spec, cache, breaker, block, diag, env_id }
+        Self {
+            config,
+            transport,
+            spec,
+            cache,
+            breaker,
+            block,
+            diag,
+            env_id,
+        }
     }
 
     pub async fn execute(
@@ -92,47 +101,78 @@ impl IngestEventUseCase {
             None => return,
         };
         let method = match event.get("method").and_then(|v| v.as_str()) {
-            Some(m) => m.to_string(), None => return,
+            Some(m) => m.to_string(),
+            None => return,
         };
         let path = match event.get("path").and_then(|v| v.as_str()) {
-            Some(p) => p.to_string(), None => return,
+            Some(p) => p.to_string(),
+            None => return,
         };
 
         let mut headers = HashMap::new();
-        let mut query   = HashMap::new();
-        let mut body    = None::<String>;
+        let mut query = HashMap::new();
+        let mut body = None::<String>;
 
         if let Some(data) = payload.get("data").and_then(|d| d.as_object()) {
             if let Some(h) = data.get("headers").and_then(|h| h.as_object()) {
-                for (k, v) in h { if let Some(s) = v.as_str() { headers.insert(k.clone(), s.to_string()); } }
+                for (k, v) in h {
+                    if let Some(s) = v.as_str() {
+                        headers.insert(k.clone(), s.to_string());
+                    }
+                }
             }
             if let Some(q) = data.get("query").and_then(|q| q.as_object()) {
-                for (k, v) in q { if let Some(s) = v.as_str() { query.insert(k.clone(), s.to_string()); } }
+                for (k, v) in q {
+                    if let Some(s) = v.as_str() {
+                        query.insert(k.clone(), s.to_string());
+                    }
+                }
             }
             if let Some(b) = data.get("body").and_then(|b| b.as_str()) {
                 body = Some(b.to_string());
             }
         }
 
-        if let Some(result) = self.spec.validate(&method, &path, &headers, &query, body.as_deref()).await {
+        if let Some(result) = self
+            .spec
+            .validate(&method, &path, &headers, &query, body.as_deref())
+            .await
+        {
             match serde_json::to_string(&result) {
-                Ok(s)  => { meta.insert("sdk_validation".into(), s); }
-                Err(e) => self.diag.warn(&format!("[Argos-SDK] failed to serialize spec validation: {e}")),
+                Ok(s) => {
+                    meta.insert("sdk_validation".into(), s);
+                }
+                Err(e) => self.diag.warn(&format!(
+                    "[Argos-SDK] failed to serialize spec validation: {e}"
+                )),
             }
         }
     }
 
     async fn queue_auto_block(&self, meta: &Metadata) {
         let ip = meta.get("client_ip").cloned();
-        let env = meta.get("env_id").cloned().or_else(|| self.env_id.read().unwrap().clone());
-        let (ip, env) = match (ip, env) { (Some(i), Some(e)) => (i, e), _ => return };
+        let env = meta
+            .get("env_id")
+            .cloned()
+            .or_else(|| self.env_id.read().unwrap().clone());
+        let (ip, env) = match (ip, env) {
+            (Some(i), Some(e)) => (i, e),
+            _ => return,
+        };
 
-        self.cache.lock().await.set(format!("ip:{ip}"), true, Some("Auto-blocked: BLOCK verdict".to_string()));
+        self.cache.lock().await.set(
+            format!("ip:{ip}"),
+            true,
+            Some("Auto-blocked: BLOCK verdict".to_string()),
+        );
 
         let block = self.block.clone();
         let diag = self.diag.clone();
         tokio::spawn(async move {
-            if let Err(e) = block.block_ip(&ip, &env, Some("Auto-blocked: BLOCK verdict")).await {
+            if let Err(e) = block
+                .block_ip(&ip, &env, Some("Auto-blocked: BLOCK verdict"))
+                .await
+            {
                 diag.error(&format!("[Argos] auto block_ip failed: {e}"));
             }
         });

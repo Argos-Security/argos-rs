@@ -23,7 +23,10 @@ impl TransportRequest {
             extra_headers: HashMap::new(),
         }
     }
-    pub fn with_body(mut self, body: Value) -> Self { self.body = Some(body); self }
+    pub fn with_body(mut self, body: Value) -> Self {
+        self.body = Some(body);
+        self
+    }
     pub fn with_header(mut self, key: impl Into<String>, value: impl Into<String>) -> Self {
         self.extra_headers.insert(key.into(), value.into());
         self
@@ -40,7 +43,9 @@ pub struct TransportResponse {
 }
 
 impl TransportResponse {
-    pub fn is_success(&self) -> bool { self.status.is_success() }
+    pub fn is_success(&self) -> bool {
+        self.status.is_success()
+    }
 }
 
 /// Outbound port: how the application layer talks to the Argos gateway.

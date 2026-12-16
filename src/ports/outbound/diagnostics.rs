@@ -11,7 +11,13 @@ pub trait Diagnostics: Send + Sync {
 pub struct LogDiagnostics;
 
 impl Diagnostics for LogDiagnostics {
-    fn info(&self, m: &str)  { log::info!("{m}"); }
-    fn warn(&self, m: &str)  { log::warn!("{m}"); }
-    fn error(&self, m: &str) { log::error!("{m}"); }
+    fn info(&self, m: &str) {
+        log::info!("{m}");
+    }
+    fn warn(&self, m: &str) {
+        log::warn!("{m}");
+    }
+    fn error(&self, m: &str) {
+        log::error!("{m}");
+    }
 }

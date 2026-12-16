@@ -39,7 +39,11 @@ fn main() {
     let ns = bench(|| {
         black_box(cache.get(black_box("ip:203.0.113.7")));
     });
-    println!("blocklist cache hit          {:>10.1} ns/op  ({:.1} M ops/s)", ns, 1e3 / ns);
+    println!(
+        "blocklist cache hit          {:>10.1} ns/op  ({:.1} M ops/s)",
+        ns,
+        1e3 / ns
+    );
 
     // 2. Middleware payload construction.
     let headers = HashMap::from([
@@ -57,7 +61,11 @@ fn main() {
             black_box("application/json"),
         ));
     });
-    println!("build_payload (middleware)   {:>10.1} ns/op  ({:.1} M ops/s)", ns, 1e3 / ns);
+    println!(
+        "build_payload (middleware)   {:>10.1} ns/op  ({:.1} M ops/s)",
+        ns,
+        1e3 / ns
+    );
 
     // 3. Client-side normalisation of a flat convenience event.
     let flat: HashMap<String, serde_json::Value> = HashMap::from([
@@ -69,12 +77,20 @@ fn main() {
     let ns = bench(|| {
         black_box(normalize_payload(black_box(&flat), black_box(&metadata)).unwrap());
     });
-    println!("normalize_payload (flat→v2)  {:>10.1} ns/op  ({:.1} M ops/s)", ns, 1e3 / ns);
+    println!(
+        "normalize_payload (flat→v2)  {:>10.1} ns/op  ({:.1} M ops/s)",
+        ns,
+        1e3 / ns
+    );
 
     // 4. Retry delay calculation (jittered, no sleeping).
     let retry = RetryCalculator::new(&ArgosConfig::new("bench"));
     let ns = bench(|| {
         black_box(retry.calculate_delay(black_box(3)));
     });
-    println!("retry delay calculation      {:>10.1} ns/op  ({:.1} M ops/s)", ns, 1e3 / ns);
+    println!(
+        "retry delay calculation      {:>10.1} ns/op  ({:.1} M ops/s)",
+        ns,
+        1e3 / ns
+    );
 }

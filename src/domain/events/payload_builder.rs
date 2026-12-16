@@ -15,15 +15,26 @@ pub fn build_payload(
     body_str: &str,
     content_type: &str,
 ) -> Value {
-    let is_ajax = headers.get("X-Requested-With").map(|v| v == "XMLHttpRequest").unwrap_or(false)
-        || headers.get("Accept").map(|v| v.contains("application/json")).unwrap_or(false);
+    let is_ajax = headers
+        .get("X-Requested-With")
+        .map(|v| v == "XMLHttpRequest")
+        .unwrap_or(false)
+        || headers
+            .get("Accept")
+            .map(|v| v.contains("application/json"))
+            .unwrap_or(false);
 
     let content_length: usize = headers
         .get("Content-Length")
         .and_then(|v| v.parse().ok())
-        .unwrap_or(if body_str.is_empty() { 0 } else { body_str.len() });
+        .unwrap_or(if body_str.is_empty() {
+            0
+        } else {
+            body_str.len()
+        });
 
-    let ua = headers.get("user-agent")
+    let ua = headers
+        .get("user-agent")
         .or_else(|| headers.get("User-Agent"))
         .cloned()
         .unwrap_or_default();
@@ -77,16 +88,15 @@ fn epoch_to_parts(secs: u64) -> (u64, u64, u64, u64, u64, u64) {
     let hour = (secs / 3600) % 24;
     let days = secs / 86400;
     let y400 = days / 146097;
-    let rem  = days % 146097;
+    let rem = days % 146097;
     let y100 = (rem / 36524).min(3);
-    let rem  = rem - y100 * 36524;
-    let y4   = rem / 1461;
-    let rem  = rem % 1461;
-    let y1   = (rem / 365).min(3);
+    let rem = rem - y100 * 36524;
+    let y4 = rem / 1461;
+    let rem = rem % 1461;
+    let y1 = (rem / 365).min(3);
     let year = y400 * 400 + y100 * 100 + y4 * 4 + y1 + 1970;
     let yday = rem - y1 * 365;
-    let is_leap =
-        (year.is_multiple_of(4) && !year.is_multiple_of(100)) || year.is_multiple_of(400);
+    let is_leap = (year.is_multiple_of(4) && !year.is_multiple_of(100)) || year.is_multiple_of(400);
     let months: &[u64] = if is_leap {
         &[31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
     } else {
@@ -95,7 +105,9 @@ fn epoch_to_parts(secs: u64) -> (u64, u64, u64, u64, u64, u64) {
     let mut month = 1u64;
     let mut d = yday;
     for &mdays in months {
-        if d < mdays { break; }
+        if d < mdays {
+            break;
+        }
         d -= mdays;
         month += 1;
     }
