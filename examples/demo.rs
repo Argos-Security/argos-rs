@@ -67,13 +67,22 @@ async fn ingest(State(ctx): State<Ctx>, headers: HeaderMap, body: Bytes) -> impl
     ctx.seen.lock().await.push(parsed.clone());
 
     if header(&headers, "authorization").is_some() {
-        return (StatusCode::BAD_REQUEST, Json(json!({"error": "Authorization must not be used"})));
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(json!({"error": "Authorization must not be used"})),
+        );
     }
     if header(&headers, "x-api-key").is_none() {
-        return (StatusCode::BAD_REQUEST, Json(json!({"error": "missing X-API-Key"})));
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(json!({"error": "missing X-API-Key"})),
+        );
     }
     if header(&headers, "x-environment-id").is_none() {
-        return (StatusCode::BAD_REQUEST, Json(json!({"error": "missing X-Environment-ID"})));
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(json!({"error": "missing X-Environment-ID"})),
+        );
     }
 
     let payload = parsed.get("payload").cloned().unwrap_or(Value::Null);
@@ -139,7 +148,11 @@ async fn main() {
         ("ip".to_string(), json!("203.0.113.7")),
     ]);
     let event = client.ingest(benign, None).await.unwrap();
-    println!("benign  -> verdict={} blocked={}", event.get_verdict(), event.is_blocked());
+    println!(
+        "benign  -> verdict={} blocked={}",
+        event.get_verdict(),
+        event.is_blocked()
+    );
 
     let malicious = HashMap::from([
         ("event_type".to_string(), json!("login")),
@@ -158,5 +171,8 @@ async fn main() {
     // Show that the SDK actually sent v2, not the flat input.
     let sent = seen.lock().await;
     let payload = &sent[sent.len() - 1]["payload"];
-    println!("sent    -> event={} actor={}", payload["event"], payload["actor"]);
+    println!(
+        "sent    -> event={} actor={}",
+        payload["event"], payload["actor"]
+    );
 }

@@ -17,12 +17,22 @@ impl DetectEnvironmentUseCase {
         env_id: Arc<std::sync::RwLock<Option<String>>>,
         diag: Arc<dyn Diagnostics>,
     ) -> Self {
-        Self { transport, env_id, diag }
+        Self {
+            transport,
+            env_id,
+            diag,
+        }
     }
 
     pub async fn execute(&self) {
-        if self.env_id.read().unwrap().is_some() { return; }
-        match self.transport.send(TransportRequest::new(reqwest::Method::GET, "/api/v1/me")).await {
+        if self.env_id.read().unwrap().is_some() {
+            return;
+        }
+        match self
+            .transport
+            .send(TransportRequest::new(reqwest::Method::GET, "/api/v1/me"))
+            .await
+        {
             Ok(res) => {
                 if let Ok(text) = ResponseInterpreter::interpret(res) {
                     let v: serde_json::Value = serde_json::from_str(&text).unwrap_or_default();

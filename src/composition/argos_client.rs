@@ -11,11 +11,11 @@ use crate::application::use_cases::{
 use crate::domain::caching::BlocklistCache;
 use crate::domain::configuration::ArgosConfig;
 use crate::domain::errors::ArgosError;
-use crate::domain::models::{BlocklistEntry, BlockStatus, Decision, Event};
+use crate::domain::models::{BlockStatus, BlocklistEntry, Decision, Event};
 use crate::domain::resilience::CircuitBreaker;
 use crate::ports::outbound::{ArgosTransport, Diagnostics, LogDiagnostics};
 
-type Payload  = std::collections::HashMap<String, serde_json::Value>;
+type Payload = std::collections::HashMap<String, serde_json::Value>;
 type Metadata = std::collections::HashMap<String, String>;
 
 /// Composition root + facade. Wires every domain piece and every use case
@@ -68,8 +68,8 @@ impl ArgosClient {
             config.spec_cache_ttl,
         ));
 
-        let block        = Arc::new(BlockEntityUseCase::new(transport.clone()));
-        let ingest       = Arc::new(IngestEventUseCase::new(
+        let block = Arc::new(BlockEntityUseCase::new(transport.clone()));
+        let ingest = Arc::new(IngestEventUseCase::new(
             config.clone(),
             transport.clone(),
             spec_svc.clone(),
@@ -79,11 +79,23 @@ impl ArgosClient {
             diag.clone(),
             env_id.clone(),
         ));
-        let check_access = Arc::new(CheckAccessUseCase::new(transport.clone(), cache.clone(), breaker.clone()));
+        let check_access = Arc::new(CheckAccessUseCase::new(
+            transport.clone(),
+            cache.clone(),
+            breaker.clone(),
+        ));
         let get_decision = Arc::new(GetDecisionUseCase::new(transport.clone()));
-        let detect_env   = Arc::new(DetectEnvironmentUseCase::new(transport.clone(), env_id.clone(), diag.clone()));
-        let health       = Arc::new(HealthCheckUseCase::new(transport.clone()));
-        let queue        = Arc::new(EventQueueUseCase::new(config.clone(), ingest.clone(), diag.clone()));
+        let detect_env = Arc::new(DetectEnvironmentUseCase::new(
+            transport.clone(),
+            env_id.clone(),
+            diag.clone(),
+        ));
+        let health = Arc::new(HealthCheckUseCase::new(transport.clone()));
+        let queue = Arc::new(EventQueueUseCase::new(
+            config.clone(),
+            ingest.clone(),
+            diag.clone(),
+        ));
 
         let client = Self {
             inner: Arc::new(Inner {
@@ -110,36 +122,67 @@ impl ArgosClient {
         Ok(client)
     }
 
-    pub fn config(&self) -> &ArgosConfig { &self.inner.config }
-    pub fn spec_validator(&self) -> &SpecValidationService { &self.inner.spec_svc }
-    pub fn environment_id(&self) -> Option<String> { self.inner.env_id.read().unwrap().clone() }
+    pub fn config(&self) -> &ArgosConfig {
+        &self.inner.config
+    }
+    pub fn spec_validator(&self) -> &SpecValidationService {
+        &self.inner.spec_svc
+    }
+    pub fn environment_id(&self) -> Option<String> {
+        self.inner.env_id.read().unwrap().clone()
+    }
 
     /// Manually trigger env_id detection.
-    pub async fn initialize(&self) { self.inner.detect_env.execute().await; }
+    pub async fn initialize(&self) {
+        self.inner.detect_env.execute().await;
+    }
 
-    pub async fn ingest(&self, payload: Payload, metadata: Option<Metadata>) -> Result<Event, ArgosError> {
+    pub async fn ingest(
+        &self,
+        payload: Payload,
+        metadata: Option<Metadata>,
+    ) -> Result<Event, ArgosError> {
         self.inner.ingest.execute(payload, metadata).await
     }
 
     pub async fn queue_event(&self, payload: Payload, metadata: Option<Metadata>) {
         self.inner.queue.enqueue(payload, metadata).await
     }
-    pub async fn flush_queue(&self) -> Vec<Event> { self.inner.queue.flush().await }
+    pub async fn flush_queue(&self) -> Vec<Event> {
+        self.inner.queue.flush().await
+    }
 
     pub async fn is_blocked(&self, ip: &str) -> Result<(bool, Option<String>), ArgosError> {
         self.inner.check_access.is_ip_blocked(ip).await
     }
-    pub async fn is_user_blocked(&self, user_id: &str) -> Result<(bool, Option<String>), ArgosError> {
+    pub async fn is_user_blocked(
+        &self,
+        user_id: &str,
+    ) -> Result<(bool, Option<String>), ArgosError> {
         self.inner.check_access.is_user_blocked(user_id).await
     }
-    pub async fn check_access(&self, ip: Option<&str>, user_id: Option<&str>) -> Result<BlockStatus, ArgosError> {
+    pub async fn check_access(
+        &self,
+        ip: Option<&str>,
+        user_id: Option<&str>,
+    ) -> Result<BlockStatus, ArgosError> {
         self.inner.check_access.check_access(ip, user_id).await
     }
 
-    pub async fn block_ip(&self, ip: &str, env_id: &str, reason: Option<&str>) -> Result<BlocklistEntry, ArgosError> {
+    pub async fn block_ip(
+        &self,
+        ip: &str,
+        env_id: &str,
+        reason: Option<&str>,
+    ) -> Result<BlocklistEntry, ArgosError> {
         self.inner.block.block_ip(ip, env_id, reason).await
     }
-    pub async fn block_user(&self, user_id: &str, env_id: &str, reason: Option<&str>) -> Result<BlocklistEntry, ArgosError> {
+    pub async fn block_user(
+        &self,
+        user_id: &str,
+        env_id: &str,
+        reason: Option<&str>,
+    ) -> Result<BlocklistEntry, ArgosError> {
         self.inner.block.block_user(user_id, env_id, reason).await
     }
     pub async fn unblock(&self, entry_id: &str) -> Result<(), ArgosError> {

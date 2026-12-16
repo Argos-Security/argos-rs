@@ -7,7 +7,9 @@ pub struct HealthCheckUseCase {
 }
 
 impl HealthCheckUseCase {
-    pub fn new(transport: Arc<dyn ArgosTransport>) -> Self { Self { transport } }
+    pub fn new(transport: Arc<dyn ArgosTransport>) -> Self {
+        Self { transport }
+    }
 
     pub async fn execute(&self) -> bool {
         self.transport

@@ -34,7 +34,7 @@ fn mini_spec_json() -> String {
 
 struct StubSpecSource {
     call_count: Mutex<usize>,
-    response:   Mutex<Option<String>>,
+    response: Mutex<Option<String>>,
 }
 
 #[async_trait]
@@ -45,10 +45,14 @@ impl SpecSource for StubSpecSource {
     }
 }
 
-struct StubClock { now: Mutex<Instant> }
+struct StubClock {
+    now: Mutex<Instant>,
+}
 
 impl Clock for StubClock {
-    fn now(&self) -> Instant { *self.now.lock().unwrap() }
+    fn now(&self) -> Instant {
+        *self.now.lock().unwrap()
+    }
 }
 
 struct NullDiagnostics;
@@ -58,13 +62,22 @@ impl Diagnostics for NullDiagnostics {
     fn error(&self, _: &str) {}
 }
 
-fn make(return_spec: bool, ttl: Duration) -> (SpecValidationService, Arc<StubSpecSource>, Arc<StubClock>) {
-    let response = if return_spec { Some(mini_spec_json()) } else { None };
+fn make(
+    return_spec: bool,
+    ttl: Duration,
+) -> (SpecValidationService, Arc<StubSpecSource>, Arc<StubClock>) {
+    let response = if return_spec {
+        Some(mini_spec_json())
+    } else {
+        None
+    };
     let src = Arc::new(StubSpecSource {
         call_count: Mutex::new(0),
         response: Mutex::new(response),
     });
-    let clock = Arc::new(StubClock { now: Mutex::new(Instant::now()) });
+    let clock = Arc::new(StubClock {
+        now: Mutex::new(Instant::now()),
+    });
     let svc = SpecValidationService::new(
         src.clone() as Arc<dyn SpecSource>,
         Some(clock.clone() as Arc<dyn Clock>),
@@ -94,7 +107,9 @@ async fn initialize_swallows_errors() {
 #[tokio::test]
 async fn validate_returns_none_when_spec_not_loaded() {
     let (svc, _, _) = make(false, Duration::from_secs(3600));
-    let r = svc.validate("GET", "/api/todos", &HashMap::new(), &HashMap::new(), None).await;
+    let r = svc
+        .validate("GET", "/api/todos", &HashMap::new(), &HashMap::new(), None)
+        .await;
     assert!(r.is_none());
 }
 
@@ -102,8 +117,10 @@ async fn validate_returns_none_when_spec_not_loaded() {
 async fn validate_happy_path() {
     let (svc, _, _) = make(true, Duration::from_secs(3600));
     svc.initialize().await;
-    let r = svc.validate("GET", "/api/todos", &HashMap::new(), &HashMap::new(), None)
-        .await.unwrap();
+    let r = svc
+        .validate("GET", "/api/todos", &HashMap::new(), &HashMap::new(), None)
+        .await
+        .unwrap();
     assert!(r.valid);
     assert!(r.route_matched);
     assert_eq!(r.matched_path.as_deref(), Some("/api/todos"));
@@ -114,8 +131,16 @@ async fn validate_happy_path() {
 async fn validate_param_path() {
     let (svc, _, _) = make(true, Duration::from_secs(3600));
     svc.initialize().await;
-    let r = svc.validate("PATCH", "/api/todos/42", &HashMap::new(), &HashMap::new(), None)
-        .await.unwrap();
+    let r = svc
+        .validate(
+            "PATCH",
+            "/api/todos/42",
+            &HashMap::new(),
+            &HashMap::new(),
+            None,
+        )
+        .await
+        .unwrap();
     assert!(r.valid);
     assert_eq!(r.matched_path.as_deref(), Some("/api/todos/{id}"));
 }
@@ -124,8 +149,10 @@ async fn validate_param_path() {
 async fn validate_unknown_route_severity_80() {
     let (svc, _, _) = make(true, Duration::from_secs(3600));
     svc.initialize().await;
-    let r = svc.validate("GET", "/no/such", &HashMap::new(), &HashMap::new(), None)
-        .await.unwrap();
+    let r = svc
+        .validate("GET", "/no/such", &HashMap::new(), &HashMap::new(), None)
+        .await
+        .unwrap();
     assert!(!r.valid);
     assert!(!r.route_matched);
     assert_eq!(r.violations.len(), 1);
@@ -137,8 +164,10 @@ async fn validate_unknown_route_severity_80() {
 async fn validate_method_not_allowed_reports_unknown_route() {
     let (svc, _, _) = make(true, Duration::from_secs(3600));
     svc.initialize().await;
-    let r = svc.validate("PUT", "/api/todos", &HashMap::new(), &HashMap::new(), None)
-        .await.unwrap();
+    let r = svc
+        .validate("PUT", "/api/todos", &HashMap::new(), &HashMap::new(), None)
+        .await
+        .unwrap();
     assert!(!r.valid);
     assert!(r.route_matched);
     assert_eq!(r.violations[0].kind, "UNKNOWN_ROUTE");
@@ -149,11 +178,16 @@ async fn validate_method_not_allowed_reports_unknown_route() {
 async fn validate_malformed_body_severity_50() {
     let (svc, _, _) = make(true, Duration::from_secs(3600));
     svc.initialize().await;
-    let r = svc.validate(
-        "POST", "/api/todos",
-        &HashMap::new(), &HashMap::new(),
-        Some("this is not json"),
-    ).await.unwrap();
+    let r = svc
+        .validate(
+            "POST",
+            "/api/todos",
+            &HashMap::new(),
+            &HashMap::new(),
+            Some("this is not json"),
+        )
+        .await
+        .unwrap();
     assert!(!r.valid);
     assert!(r.route_matched);
     assert_eq!(r.violations[0].kind, "INVALID_BODY");
@@ -166,11 +200,13 @@ async fn cache_refreshes_after_ttl() {
     svc.initialize().await;
     assert_eq!(*src.call_count.lock().unwrap(), 1);
 
-    svc.validate("GET", "/api/todos", &HashMap::new(), &HashMap::new(), None).await;
+    svc.validate("GET", "/api/todos", &HashMap::new(), &HashMap::new(), None)
+        .await;
     assert_eq!(*src.call_count.lock().unwrap(), 1, "still cached");
 
     // jump past TTL
     *clock.now.lock().unwrap() += Duration::from_secs(3600);
-    svc.validate("GET", "/api/todos", &HashMap::new(), &HashMap::new(), None).await;
+    svc.validate("GET", "/api/todos", &HashMap::new(), &HashMap::new(), None)
+        .await;
     assert_eq!(*src.call_count.lock().unwrap(), 2, "refreshed");
 }

@@ -112,10 +112,7 @@ async fn test_rejects_structured_event_missing_type() {
     let client = make_client(&server).await;
 
     let payload = HashMap::from([
-        (
-            "event".to_string(),
-            json!({"method": "POST", "path": "/"}),
-        ),
+        ("event".to_string(), json!({"method": "POST", "path": "/"})),
         ("actor".to_string(), json!({"ip": "198.51.100.14"})),
     ]);
     let err = client.ingest(payload, None).await.unwrap_err();

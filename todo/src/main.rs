@@ -17,22 +17,22 @@ use std::sync::Mutex;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 struct Todo {
-    id:        u32,
-    text:      String,
+    id: u32,
+    text: String,
     completed: bool,
 }
 
 struct AppState {
-    todos:   Mutex<Vec<Todo>>,
+    todos: Mutex<Vec<Todo>>,
     next_id: Mutex<u32>,
-    argos:   ArgosClient,
+    argos: ArgosClient,
 }
 
 #[derive(Deserialize)]
 struct ValidateRequest {
     method: Option<String>,
-    path:   Option<String>,
-    body:   Option<String>,
+    path: Option<String>,
+    body: Option<String>,
 }
 
 #[get("/api/argos/spec-status")]
@@ -49,15 +49,21 @@ async fn spec_status(state: Data<AppState>) -> impl Responder {
 #[post("/api/argos/validate")]
 async fn spec_validate(state: Data<AppState>, body: Json<ValidateRequest>) -> impl Responder {
     let method = body.method.clone().unwrap_or_else(|| "GET".into());
-    let path   = body.path.clone().unwrap_or_else(|| "/".into());
+    let path = body.path.clone().unwrap_or_else(|| "/".into());
     let result = state
         .argos
         .spec_validator()
-        .validate(&method, &path, &HashMap::new(), &HashMap::new(), body.body.as_deref())
+        .validate(
+            &method,
+            &path,
+            &HashMap::new(),
+            &HashMap::new(),
+            body.body.as_deref(),
+        )
         .await;
     match result {
         Some(r) => HttpResponse::Ok().json(r),
-        None    => HttpResponse::Ok().json(serde_json::json!({
+        None => HttpResponse::Ok().json(serde_json::json!({
             "skipped": true,
             "reason": "spec not loaded"
         })),
@@ -83,16 +89,13 @@ async fn get_todos(state: Data<AppState>) -> impl Responder {
 }
 
 #[post("/api/todos")]
-async fn create_todo(
-    state: Data<AppState>,
-    body:  Json<CreateTodo>,
-) -> impl Responder {
-    let mut todos   = state.todos.lock().unwrap();
+async fn create_todo(state: Data<AppState>, body: Json<CreateTodo>) -> impl Responder {
+    let mut todos = state.todos.lock().unwrap();
     let mut next_id = state.next_id.lock().unwrap();
 
     let todo = Todo {
-        id:        *next_id,
-        text:      body.text.clone(),
+        id: *next_id,
+        text: body.text.clone(),
         completed: false,
     };
     todos.push(todo.clone());
@@ -102,21 +105,14 @@ async fn create_todo(
 }
 
 #[delete("/api/todos/{id}")]
-async fn delete_todo(
-    state: Data<AppState>,
-    id:    Path<u32>,
-) -> impl Responder {
+async fn delete_todo(state: Data<AppState>, id: Path<u32>) -> impl Responder {
     let mut todos = state.todos.lock().unwrap();
     todos.retain(|t| t.id != *id);
     HttpResponse::Ok().json(serde_json::json!({"success": true}))
 }
 
 #[patch("/api/todos/{id}")]
-async fn patch_todo(
-    state: Data<AppState>,
-    id:    Path<u32>,
-    body:  Json<PatchTodo>,
-) -> impl Responder {
+async fn patch_todo(state: Data<AppState>, id: Path<u32>, body: Json<PatchTodo>) -> impl Responder {
     let mut todos = state.todos.lock().unwrap();
     if let Some(todo) = todos.iter_mut().find(|t| t.id == *id) {
         if let Some(completed) = body.completed {
@@ -154,8 +150,16 @@ async fn main() -> std::io::Result<()> {
     // ── App state ─────────────────────────────────────────────────────────────
     let state = Data::new(AppState {
         todos: Mutex::new(vec![
-            Todo { id: 1, text: "Learn Rust".to_string(),            completed: false },
-            Todo { id: 2, text: "Integrate Argos Security".to_string(), completed: true },
+            Todo {
+                id: 1,
+                text: "Learn Rust".to_string(),
+                completed: false,
+            },
+            Todo {
+                id: 2,
+                text: "Integrate Argos Security".to_string(),
+                completed: true,
+            },
         ]),
         next_id: Mutex::new(3),
         argos: argos_client.clone(),

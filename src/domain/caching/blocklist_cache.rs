@@ -17,7 +17,10 @@ pub struct BlocklistCache {
 
 impl BlocklistCache {
     pub fn new(ttl: Duration) -> Self {
-        Self { entries: HashMap::new(), ttl }
+        Self {
+            entries: HashMap::new(),
+            ttl,
+        }
     }
 
     pub fn get(&self, key: &str) -> Option<(bool, Option<String>)> {
@@ -32,7 +35,11 @@ impl BlocklistCache {
     pub fn set(&mut self, key: impl Into<String>, blocked: bool, reason: Option<String>) {
         self.entries.insert(
             key.into(),
-            Entry { blocked, reason, expires_at: Instant::now() + self.ttl },
+            Entry {
+                blocked,
+                reason,
+                expires_at: Instant::now() + self.ttl,
+            },
         );
     }
 }

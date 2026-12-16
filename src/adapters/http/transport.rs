@@ -27,7 +27,13 @@ impl HttpArgosTransport {
         env_id: Arc<std::sync::RwLock<Option<String>>>,
     ) -> Self {
         let retry = RetryCalculator::new(&config);
-        Self { config, http, breaker, retry, env_id }
+        Self {
+            config,
+            http,
+            breaker,
+            retry,
+            env_id,
+        }
     }
 }
 
@@ -69,7 +75,11 @@ impl ArgosTransport for HttpArgosTransport {
                     let text = resp.text().await.unwrap_or_default();
                     if status.is_success() {
                         self.breaker.lock().await.record_success();
-                        return Ok(TransportResponse { status, body: text, retry_after_secs: None });
+                        return Ok(TransportResponse {
+                            status,
+                            body: text,
+                            retry_after_secs: None,
+                        });
                     }
                     // Server-side errors feed the breaker (after retries are
                     // exhausted) and may retry. 4xx flow straight through.
@@ -86,7 +96,11 @@ impl ArgosTransport for HttpArgosTransport {
                     } else {
                         None
                     };
-                    return Ok(TransportResponse { status, body: text, retry_after_secs: retry_after });
+                    return Ok(TransportResponse {
+                        status,
+                        body: text,
+                        retry_after_secs: retry_after,
+                    });
                 }
                 Err(e) if e.is_timeout() => last_err = Some(ArgosError::Timeout(e.to_string())),
                 Err(e) => last_err = Some(ArgosError::Http(e)),

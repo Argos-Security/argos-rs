@@ -20,7 +20,11 @@ async fn block_ip_and_user_return_entries() {
     let client = make_client(&server).await;
 
     let ip = client
-        .block_ip("203.0.113.9", "00000000-0000-0000-0000-000000000000", Some("test"))
+        .block_ip(
+            "203.0.113.9",
+            "00000000-0000-0000-0000-000000000000",
+            Some("test"),
+        )
         .await
         .unwrap();
     assert_eq!(ip.id.as_deref(), Some("blk_1"));

@@ -12,7 +12,9 @@ pub struct HttpSpecSource {
 }
 
 impl HttpSpecSource {
-    pub fn new(transport: Arc<dyn ArgosTransport>) -> Self { Self { transport } }
+    pub fn new(transport: Arc<dyn ArgosTransport>) -> Self {
+        Self { transport }
+    }
 }
 
 #[async_trait]
@@ -36,7 +38,11 @@ impl SpecSource for HttpSpecSource {
         };
         match raw {
             Value::String(s) => {
-                if s.is_empty() { Ok(None) } else { Ok(Some(s.clone())) }
+                if s.is_empty() {
+                    Ok(None)
+                } else {
+                    Ok(Some(s.clone()))
+                }
             }
             other => Ok(Some(other.to_string())),
         }
