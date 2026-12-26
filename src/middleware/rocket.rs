@@ -81,7 +81,7 @@ impl Fairing for ArgosFairing {
             .unwrap_or("anonymous")
             .to_string();
 
-        // Blocklist check — store result in request-local state
+        // Blocklist check - store result in request-local state
         if self.config.check_blocklist {
             if let Ok(status) = self
                 .client

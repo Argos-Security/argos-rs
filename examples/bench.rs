@@ -30,7 +30,7 @@ fn bench(mut f: impl FnMut()) -> f64 {
 }
 
 fn main() {
-    println!("Argos Rust SDK — in-process micro-benchmarks");
+    println!("Argos Rust SDK - in-process micro-benchmarks");
     println!("build: release\n");
 
     // 1. The cache hit path: claim is "sub-millisecond for repeated IPs".

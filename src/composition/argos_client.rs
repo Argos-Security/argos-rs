@@ -22,7 +22,7 @@ type Metadata = std::collections::HashMap<String, String>;
 /// behind a single, friendly surface for host apps and framework
 /// middlewares.
 ///
-/// Clone is O(1) — all state is reference-counted.
+/// Clone is O(1) - all state is reference-counted.
 #[derive(Clone)]
 pub struct ArgosClient {
     inner: Arc<Inner>,
@@ -112,7 +112,7 @@ impl ArgosClient {
             }),
         };
 
-        // Fire-and-forget bootstrap. Both are best-effort — failures get
+        // Fire-and-forget bootstrap. Both are best-effort - failures get
         // logged but never block construction. Parity with Go SDK.
         let detect = client.inner.detect_env.clone();
         tokio::spawn(async move { detect.execute().await });

@@ -33,7 +33,7 @@ impl TransportRequest {
     }
 }
 
-/// Raw transport response — bytes + status only. The application layer
+/// Raw transport response - bytes + status only. The application layer
 /// is responsible for deserializing into typed models.
 #[derive(Debug, Clone)]
 pub struct TransportResponse {

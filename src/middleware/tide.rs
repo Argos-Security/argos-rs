@@ -108,7 +108,7 @@ impl<State: Clone + Send + Sync + 'static> tide::Middleware<State> for ArgosMidd
             .map(|h| h.as_str().to_string())
             .unwrap_or_else(|| "anonymous".into());
 
-        // Blocklist check — must run on the Argos Tokio runtime
+        // Blocklist check - must run on the Argos Tokio runtime
         if self.config.check_blocklist {
             let client = self.client.clone();
             let ip = client_ip.clone();

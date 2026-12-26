@@ -8,6 +8,6 @@ use async_trait::async_trait;
 pub trait SpecSource: Send + Sync {
     /// Fetch the raw OpenAPI document. Implementations should return
     /// `Ok(None)` (rather than `Err`) when the document is unavailable
-    /// — callers will treat the validator as inactive.
+    /// - callers will treat the validator as inactive.
     async fn fetch(&self) -> Result<Option<String>, String>;
 }

@@ -1,12 +1,12 @@
 //! Argos Security SDK for Rust.
 //!
 //! Hexagonal architecture layout:
-//!   * `domain/`        — pure business logic, zero I/O
-//!   * `ports/`         — inbound + outbound trait interfaces
-//!   * `application/`   — use cases that compose the ports
-//!   * `adapters/http/` — concrete outbound port implementations (reqwest)
-//!   * `composition/`   — [`ArgosClient`] facade that wires everything together
-//!   * `middleware/`    — framework-specific driving adapters (feature-gated)
+//!   * `domain/`        - pure business logic, zero I/O
+//!   * `ports/`         - inbound + outbound trait interfaces
+//!   * `application/`   - use cases that compose the ports
+//!   * `adapters/http/` - concrete outbound port implementations (reqwest)
+//!   * `composition/`   - [`ArgosClient`] facade that wires everything together
+//!   * `middleware/`    - framework-specific driving adapters (feature-gated)
 
 pub mod adapters;
 pub mod application;

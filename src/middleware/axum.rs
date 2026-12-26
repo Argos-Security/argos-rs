@@ -1,4 +1,4 @@
-//! Axum middleware (feature = "axum") — uses tower Layer.
+//! Axum middleware (feature = "axum") - uses tower Layer.
 //!
 //! # Usage
 //! ```rust,ignore

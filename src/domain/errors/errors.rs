@@ -17,7 +17,7 @@ pub enum ArgosError {
         retry_after: f64,
     },
 
-    #[error("Circuit breaker is open — requests paused temporarily")]
+    #[error("Circuit breaker is open - requests paused temporarily")]
     CircuitOpen,
 
     #[error("Request timeout: {0}")]

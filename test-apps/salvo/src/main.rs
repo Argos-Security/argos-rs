@@ -10,7 +10,7 @@ struct Todo { id: u32, text: String, completed: bool }
 #[derive(Deserialize)]
 struct CreateTodo { text: Option<String> }
 
-// Global state — salvo's affix_state crate isn't in the default feature set
+// Global state - salvo's affix_state crate isn't in the default feature set
 // across all versions, so we use a OnceLock for the test app.
 static TODOS: OnceLock<Mutex<Vec<Todo>>> = OnceLock::new();
 static NEXT: OnceLock<Mutex<u32>> = OnceLock::new();

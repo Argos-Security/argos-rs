@@ -6,7 +6,7 @@ pub trait Diagnostics: Send + Sync {
     fn error(&self, message: &str);
 }
 
-/// Default [Diagnostics] — forwards to the `log` crate.
+/// Default [Diagnostics] - forwards to the `log` crate.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct LogDiagnostics;
 

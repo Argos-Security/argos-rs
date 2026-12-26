@@ -128,7 +128,7 @@ where
             // Extract user id from common headers
             let user_id = extract_user_id(&req, &config.identity_header);
 
-            // Check blocklist first (fast path — uses local cache)
+            // Check blocklist first (fast path - uses local cache)
             if config.check_blocklist {
                 if let Ok(status) = client.check_access(Some(&client_ip), Some(&user_id)).await {
                     if status.blocked {
@@ -154,7 +154,7 @@ where
 
             let method = req.method().to_string();
 
-            // Read body — buffer it then put it back so the handler can still read it
+            // Read body - buffer it then put it back so the handler can still read it
             let body_str = if config.include_body {
                 use actix_web::web::Bytes;
                 let mut buf = Vec::<u8>::new();

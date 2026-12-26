@@ -116,7 +116,7 @@ impl Handler for ArgosHandler {
             .cloned()
             .unwrap_or_default();
         // Read the request body so we can inspect it. payload() consumes the
-        // stream — salvo keeps a cached copy, so the downstream handler can
+        // stream - salvo keeps a cached copy, so the downstream handler can
         // still read it via req.payload() again.
         let body_str = req
             .payload()

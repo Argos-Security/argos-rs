@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use serde_json::{json, Value};
 
 /// Constructs the `{payload, metadata}` packet that every framework
-/// middleware ships to `/api/v1/ingest`. Pure — does not call HTTP.
+/// middleware ships to `/api/v1/ingest`. Pure - does not call HTTP.
 ///
 /// Mirrors Python's `EventPayloadBuilder.build_packet`.
 pub fn build_payload(

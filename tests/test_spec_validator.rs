@@ -1,5 +1,5 @@
 //! Tests target [SpecValidationService] directly through its outbound
-//! ports (`SpecSource` + `Clock`) — no HTTP, no real time, no wiremock.
+//! ports (`SpecSource` + `Clock`) - no HTTP, no real time, no wiremock.
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};

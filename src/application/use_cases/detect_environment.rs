@@ -4,7 +4,7 @@ use crate::application::services::ResponseInterpreter;
 use crate::ports::outbound::{ArgosTransport, Diagnostics, TransportRequest};
 
 /// Best-effort env_id detection via `GET /api/v1/me`. Mirrors the Go
-/// reference SDK behaviour — fired by the composition root at construction.
+/// reference SDK behaviour - fired by the composition root at construction.
 pub struct DetectEnvironmentUseCase {
     transport: Arc<dyn ArgosTransport>,
     env_id: Arc<std::sync::RwLock<Option<String>>>,

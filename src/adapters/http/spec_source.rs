@@ -5,7 +5,7 @@ use serde_json::Value;
 
 use crate::ports::outbound::{ArgosTransport, SpecSource, TransportRequest};
 
-/// Default [SpecSource] — fetches the OpenAPI document from
+/// Default [SpecSource] - fetches the OpenAPI document from
 /// `GET /api/v1/spec` via [ArgosTransport].
 pub struct HttpSpecSource {
     transport: Arc<dyn ArgosTransport>,

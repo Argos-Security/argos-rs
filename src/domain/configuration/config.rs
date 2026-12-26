@@ -9,7 +9,7 @@ pub struct ArgosConfig {
     /// Base URL for the Argos API (default: `https://api.argossecops.com`).
     pub base_url: String,
 
-    /// Environment ID — auto-detected via `/api/v1/me` if `None`.
+    /// Environment ID - auto-detected via `/api/v1/me` if `None`.
     pub environment_id: Option<String>,
 
     /// HTTP request timeout (default: 5 s).

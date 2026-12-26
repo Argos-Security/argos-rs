@@ -173,7 +173,7 @@ async fn main() -> std::io::Result<()> {
 
     HttpServer::new(move || {
         App::new()
-            // Argos middleware — must be registered before routes
+            // Argos middleware - must be registered before routes
             .wrap(ArgosMiddlewareFactory::new(
                 argos_client_clone.clone(),
                 mw_config.clone(),

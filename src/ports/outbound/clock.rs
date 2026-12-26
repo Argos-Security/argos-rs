@@ -5,7 +5,7 @@ pub trait Clock: Send + Sync {
     fn now(&self) -> Instant;
 }
 
-/// Default [Clock] — wraps `Instant::now()`.
+/// Default [Clock] - wraps `Instant::now()`.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct SystemClock;
 

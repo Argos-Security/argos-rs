@@ -14,7 +14,7 @@ struct Cache {
 
 /// Application-level service: owns the cached [OpenApiSpec] (refreshed via
 /// [SpecSource] with the configured TTL) and delegates pure validation to
-/// [OpenApiValidator]. Fails open — fetch/parse errors yield `None` from
+/// [OpenApiValidator]. Fails open - fetch/parse errors yield `None` from
 /// `validate` (callers treat as "skipped").
 pub struct SpecValidationService {
     source: Arc<dyn SpecSource>,

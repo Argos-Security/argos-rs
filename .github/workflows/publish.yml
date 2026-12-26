@@ -2,7 +2,7 @@ name: Release
 
 # Tag-only. The SDK source is approved for publication, so the tag runs the
 # full test suite and publishes to crates.io. The crate metadata credits
-# Mohamed Salahy as the author and the Argos-Security organisation as the
+# Mohamed Abdullah Salahi as the author and the Argos-Security organisation as the
 # source, with no link to a private repository.
 on:
   push:
