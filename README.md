@@ -13,8 +13,15 @@ Salvo**, each behind an optional Cargo feature.
 
 ## Install
 
-The crate is published as `argossecops-sdk`; the library target is still
-`argos_sdk`, so imports do not change.
+The crate is published on crates.io as `argossecops-sdk`; the library target
+is still `argos_sdk`, so imports do not change.
+
+```bash
+cargo add argossecops-sdk
+cargo add argossecops-sdk --features axum   # with framework middleware
+```
+
+Or add it to `Cargo.toml` directly:
 
 ```toml
 [dependencies]
