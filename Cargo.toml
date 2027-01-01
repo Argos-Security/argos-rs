@@ -87,7 +87,7 @@ async-std = { version = "1",    optional = true }
 poem = { version = "3", optional = true }
 
 # Salvo
-salvo = { version = "0.72", optional = true }
+salvo = { version = "0.89", optional = true }
 
 [[example]]
 name = "demo"
