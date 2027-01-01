@@ -2,7 +2,7 @@ name: Release
 
 # Tag-only. The SDK source is approved for publication, so the tag runs the
 # full test suite and publishes to crates.io. The crate metadata credits
-# Mohamed Salahy as the author and the Argos-Security organisation as the
+# Mohamed Abdullah Salahi as the author and the Argos-Security organisation as the
 # source, with no link to a private repository.
 on:
   push:
@@ -19,7 +19,7 @@ jobs:
     name: Verify before publish
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Test
@@ -39,7 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/v')
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - name: Publish
         env:

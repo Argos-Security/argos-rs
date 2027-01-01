@@ -1,4 +1,4 @@
-# ─── Argos SDK Test Suite — universal gitignore ──────────────────────────────
+# ─── Argos SDK Test Suite - universal gitignore ──────────────────────────────
 # Covers every language + framework under sdk/test/. Add language-specific
 # patterns to the language's own folder if needed.
 

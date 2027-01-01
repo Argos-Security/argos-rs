@@ -17,7 +17,9 @@ impl ResponseInterpreter {
 
     /// 403 on /ingest = ML BLOCK verdict. Returns the body text so the
     /// caller can parse it as an Event with signal=BLOCK.
-    pub fn interpret_ingest(res: TransportResponse) -> Result<(reqwest::StatusCode, String), ArgosError> {
+    pub fn interpret_ingest(
+        res: TransportResponse,
+    ) -> Result<(reqwest::StatusCode, String), ArgosError> {
         if res.is_success() || res.status == reqwest::StatusCode::FORBIDDEN {
             return Ok((res.status, res.body));
         }

@@ -1,5 +1,7 @@
 # Argos Security SDK for Rust
 
+[![CI](https://github.com/Argos-Security/argos-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/Argos-Security/argos-rs/actions/workflows/ci.yml)
+
 Real-time threat detection and blocklist enforcement for Rust HTTP services.
 The SDK sends every monitored request to the Argos ingestion API, turns a
 `BLOCK` verdict into `403`, and can cache/auto-block offending IPs.
@@ -11,8 +13,15 @@ Salvo**, each behind an optional Cargo feature.
 
 ## Install
 
-The crate is published as `argossecops-sdk`; the library target is still
-`argos_sdk`, so imports do not change.
+The crate is published on crates.io as `argossecops-sdk`; the library target
+is still `argos_sdk`, so imports do not change.
+
+```bash
+cargo add argossecops-sdk
+cargo add argossecops-sdk --features axum   # with framework middleware
+```
+
+Or add it to `Cargo.toml` directly:
 
 ```toml
 [dependencies]

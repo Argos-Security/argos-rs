@@ -80,7 +80,11 @@ async fn test_is_blocked_cache_hit() {
 
     assert!(b1);
     assert!(b2);
-    assert_eq!(server.blocklist_checks().await, 1, "second call must hit the cache");
+    assert_eq!(
+        server.blocklist_checks().await,
+        1,
+        "second call must hit the cache"
+    );
 }
 
 #[tokio::test]

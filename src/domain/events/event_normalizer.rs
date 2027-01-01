@@ -9,9 +9,27 @@ use super::payload_builder::iso_now;
 type Payload = HashMap<String, Value>;
 
 const CONSUMED_FLAT_KEYS: &[&str] = &[
-    "event_type", "eventType", "type", "method", "http_method", "path", "url",
-    "timestamp", "ip", "client_ip", "ip_address", "user_id", "userId", "user",
-    "user_agent", "userAgent", "ua", "session_id", "sessionId", "body", "data",
+    "event_type",
+    "eventType",
+    "type",
+    "method",
+    "http_method",
+    "path",
+    "url",
+    "timestamp",
+    "ip",
+    "client_ip",
+    "ip_address",
+    "user_id",
+    "userId",
+    "user",
+    "user_agent",
+    "userAgent",
+    "ua",
+    "session_id",
+    "sessionId",
+    "body",
+    "data",
 ];
 
 /// Pure transformation: fills in `env_id`, `client_ip`, `externalID`

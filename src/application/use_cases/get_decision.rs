@@ -10,7 +10,9 @@ pub struct GetDecisionUseCase {
 }
 
 impl GetDecisionUseCase {
-    pub fn new(transport: Arc<dyn ArgosTransport>) -> Self { Self { transport } }
+    pub fn new(transport: Arc<dyn ArgosTransport>) -> Self {
+        Self { transport }
+    }
 
     pub async fn execute(&self, event_id: &str) -> Result<Decision, ArgosError> {
         let endpoint = format!("/api/v1/events/{}/decision", url_encode(event_id));

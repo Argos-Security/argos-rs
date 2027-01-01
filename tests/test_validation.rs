@@ -1,5 +1,5 @@
-use std::collections::HashMap;
 use argos_sdk::validate_metadata;
+use std::collections::HashMap;
 
 #[test]
 fn test_valid_metadata_passes() {

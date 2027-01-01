@@ -112,7 +112,7 @@
 <div class="container">
     <h1>🦀 Argos Rust Todo Demo</h1>
     <p class="subtitle">Real-time XSS detection via Argos Security SDK for Rust (Actix-web)</p>
-    <span class="badge">🛡️ Argos SDK active — sync mode</span>
+    <span class="badge">🛡️ Argos SDK active - sync mode</span>
 
     <div class="add-form">
         <input type="text" id="new-todo" placeholder="Add a task… try &lt;script&gt;alert('xss')&lt;/script&gt;">
@@ -129,7 +129,7 @@
     async function fetchTodos() {
         try {
             const res  = await fetch(API);
-            if (!res.ok) { showBlocked("GET /api/todos blocked — " + res.status); return; }
+            if (!res.ok) { showBlocked("GET /api/todos blocked - " + res.status); return; }
             const data = await res.json();
             renderTodos(data);
             clearStatus();
@@ -150,7 +150,7 @@
         if (res.status === 403) {
             const body = await res.json().catch(() => ({}));
             const verdict = res.headers.get('X-Argos-Verdict') || 'BLOCK';
-            showBlocked(`🚫 Request blocked by Argos (${verdict}) — payload flagged as malicious`);
+            showBlocked(`🚫 Request blocked by Argos (${verdict}) - payload flagged as malicious`);
         } else {
             input.value = '';
             clearStatus();

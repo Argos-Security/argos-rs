@@ -29,6 +29,6 @@ if [[ "$status" = "403" ]] || [[ "${verdict^^}" = "BLOCK" ]]; then
   echo "[$LABEL] BLOCK=$ok status=$status verdict='${verdict:-<none>}'"
   exit 0
 else
-  echo "[$LABEL] BLOCK=$fail status=$status verdict='${verdict:-<none>}' (XSS not blocked — middleware not wired?)"
+  echo "[$LABEL] BLOCK=$fail status=$status verdict='${verdict:-<none>}' (XSS not blocked - middleware not wired?)"
   exit 1
 fi

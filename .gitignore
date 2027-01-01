@@ -1,7 +1,7 @@
 # Build artifacts
 /target/
 
-# Cargo lock is kept for binaries, not libs — but keep for workspace root
+# Cargo lock is kept for binaries, not libs - but keep for workspace root
 # Cargo.lock  ← uncomment to ignore
 
 # IDE

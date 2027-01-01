@@ -3,7 +3,7 @@ name = "argos-test-loco"
 version = "0.1.0"
 edition = "2021"
 
-# Loco-rs is built on Axum — the `loco` feature on the Argos SDK re-exports
+# Loco-rs is built on Axum - the `loco` feature on the Argos SDK re-exports
 # the same Axum layer. A full Loco project needs scaffolding via `cargo loco`,
 # so we just exercise the layer the same way as the Axum app to prove the
 # feature compiles.

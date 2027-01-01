@@ -1,9 +1,14 @@
 # Changelog
 
-All notable changes to `argos-sdk` are documented here. This project follows
+All notable changes to `argossecops-sdk` are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
-## [1.0.0] — 2026-12-03
+## [1.0.0] - 2026-12-03
+
+### Published
+
+- The crate is published as `argossecops-sdk`. The library target remains
+  `argos_sdk`, so every import and framework integration is unchanged.
 
 ### Added
 - Middleware for Actix-web, Axum, Rocket, Warp, Tide, Loco, Poem and Salvo,

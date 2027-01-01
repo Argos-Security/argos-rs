@@ -12,9 +12,16 @@ pub struct BlockEntityUseCase {
 }
 
 impl BlockEntityUseCase {
-    pub fn new(transport: Arc<dyn ArgosTransport>) -> Self { Self { transport } }
+    pub fn new(transport: Arc<dyn ArgosTransport>) -> Self {
+        Self { transport }
+    }
 
-    pub async fn block_ip(&self, ip: &str, env_id: &str, reason: Option<&str>) -> Result<BlocklistEntry, ArgosError> {
+    pub async fn block_ip(
+        &self,
+        ip: &str,
+        env_id: &str,
+        reason: Option<&str>,
+    ) -> Result<BlocklistEntry, ArgosError> {
         let req = TransportRequest::new(reqwest::Method::POST, "/api/v1/admin/blocklist")
             .with_body(json!({
                 "type": "ip",
@@ -26,7 +33,12 @@ impl BlockEntityUseCase {
         Ok(serde_json::from_str(&text)?)
     }
 
-    pub async fn block_user(&self, user_id: &str, env_id: &str, reason: Option<&str>) -> Result<BlocklistEntry, ArgosError> {
+    pub async fn block_user(
+        &self,
+        user_id: &str,
+        env_id: &str,
+        reason: Option<&str>,
+    ) -> Result<BlocklistEntry, ArgosError> {
         let req = TransportRequest::new(reqwest::Method::POST, "/api/v1/admin/blocklist")
             .with_body(json!({
                 "type": "user",

@@ -5,7 +5,7 @@ use rand::Rng;
 use crate::domain::configuration::ArgosConfig;
 
 /// Computes exponential-backoff delays with ±10% jitter for retries.
-/// Pure — no I/O, no sleeping.
+/// Pure - no I/O, no sleeping.
 #[derive(Debug, Clone)]
 pub struct RetryCalculator {
     base_delay: Duration,

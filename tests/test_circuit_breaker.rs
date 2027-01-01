@@ -1,5 +1,5 @@
-use std::time::Duration;
 use argos_sdk::domain::resilience::CircuitBreaker;
+use std::time::Duration;
 
 #[test]
 fn test_starts_closed() {

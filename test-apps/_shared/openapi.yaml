@@ -7,7 +7,7 @@ info:
     `POST /api/v1/dashboard/environments/{id}/api-spec` endpoint) to switch
     every test app's SpecValidator from "dormant" to "active" mode.
 
-    All test apps expose exactly these three routes — they must match this
+    All test apps expose exactly these three routes - they must match this
     document or the validator will produce violations.
   version: 1.0.0
   contact:
@@ -67,7 +67,7 @@ paths:
                 value:
                   text: Buy milk
               invalidExtraField:
-                summary: Extra field — should trigger SpecValidator
+                summary: Extra field - should trigger SpecValidator
                 value:
                   text: Buy milk
                   rogue: "this field is not in the schema"

@@ -1,4 +1,4 @@
-# Argos Rust Todo — Demo App
+# Argos Rust Todo - Demo App
 
 A minimal todo app that demonstrates the **Argos Security Rust SDK** running as Actix-web middleware.
 
@@ -32,9 +32,9 @@ cargo run
 
 ```
 Every request → Argos Middleware
-  ├── 1. Check blocklist (IP / user)   — if blocked → 403 immediately
+  ├── 1. Check blocklist (IP / user)   - if blocked → 403 immediately
   ├── 2. Build event payload
-  ├── 3. POST /api/v1/ingest           — Argos ML scores the request
+  ├── 3. POST /api/v1/ingest           - Argos ML scores the request
   │       ├── 200 ALLOW → pass through to handler
   │       └── 403 BLOCK → return 403 to client + auto-block IP in cache
   └── 4. Next request from same IP → blocked at step 1 (no API call needed)

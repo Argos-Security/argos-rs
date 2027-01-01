@@ -27,8 +27,14 @@ macro_rules! app {
                     $client,
                     MiddlewareConfig::new().mode(Mode::Sync),
                 ))
-                .route("/", web::get().to(|| async { HttpResponse::Ok().body("ok") }))
-                .route("/health", web::get().to(|| async { HttpResponse::Ok().body("healthy") }))
+                .route(
+                    "/",
+                    web::get().to(|| async { HttpResponse::Ok().body("ok") }),
+                )
+                .route(
+                    "/health",
+                    web::get().to(|| async { HttpResponse::Ok().body("healthy") }),
+                )
                 .route(
                     "/api/todos",
                     web::post().to(|body: String| async move { HttpResponse::Ok().body(body) }),

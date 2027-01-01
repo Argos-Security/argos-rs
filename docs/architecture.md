@@ -7,10 +7,10 @@ src/
   domain/        config, event/decision/verdict/blocklist models, cache,
                  circuit breaker, retry, metadata + OpenAPI validation,
                  event normalisation and payload building
-  ports/         outbound traits — ArgosTransport, SpecSource, Clock,
+  ports/         outbound traits - ArgosTransport, SpecSource, Clock,
                  Diagnostics
-  application/   use cases — ingest, block, check access, decision, health,
-                 environment detection, event queue; services — response
+  application/   use cases - ingest, block, check access, decision, health,
+                 environment detection, event queue; services - response
                  interpreter, spec validation
   adapters/      reqwest transport and HTTP spec source
   composition/   ArgosClient facade wiring the graph
@@ -36,8 +36,8 @@ src/
 
 The ingestion service requires `X-API-Key` and `X-Environment-ID` and parses
 `payload.event.{type,method,path}` plus `payload.actor.ip`. Responses are
-`{verdict, anomaly_score, event_id, reason}` with HTTP 403 for `BLOCK`. Evidence
-lives in `/home/sifr/Workspaces/argos/CONTRACT.md`.
+`{verdict, anomaly_score, event_id, reason}` with HTTP 403 for `BLOCK`. This behaviour is
+exercised by the test apps under `test-apps/`.
 
 ## Middleware
 

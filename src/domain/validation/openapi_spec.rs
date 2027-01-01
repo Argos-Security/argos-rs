@@ -25,8 +25,8 @@ impl OpenApiSpec {
         if raw.trim().is_empty() {
             return Err("empty openapi spec".to_string());
         }
-        let doc: Value = serde_json::from_str(raw)
-            .map_err(|e| format!("failed to parse spec: {e}"))?;
+        let doc: Value =
+            serde_json::from_str(raw).map_err(|e| format!("failed to parse spec: {e}"))?;
 
         let mut compiled = Vec::new();
         if let Some(paths) = doc.get("paths").and_then(|v| v.as_object()) {
@@ -40,7 +40,11 @@ impl OpenApiSpec {
                         operations.insert(op_name.to_lowercase(), op_value.clone());
                     }
                 }
-                compiled.push(CompiledPath { template: template.clone(), regex, operations });
+                compiled.push(CompiledPath {
+                    template: template.clone(),
+                    regex,
+                    operations,
+                });
             }
         }
         Ok(OpenApiSpec { paths: compiled })

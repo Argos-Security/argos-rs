@@ -5,14 +5,16 @@ use serde_json::Value;
 
 use crate::ports::outbound::{ArgosTransport, SpecSource, TransportRequest};
 
-/// Default [SpecSource] — fetches the OpenAPI document from
+/// Default [SpecSource] - fetches the OpenAPI document from
 /// `GET /api/v1/spec` via [ArgosTransport].
 pub struct HttpSpecSource {
     transport: Arc<dyn ArgosTransport>,
 }
 
 impl HttpSpecSource {
-    pub fn new(transport: Arc<dyn ArgosTransport>) -> Self { Self { transport } }
+    pub fn new(transport: Arc<dyn ArgosTransport>) -> Self {
+        Self { transport }
+    }
 }
 
 #[async_trait]
@@ -36,7 +38,11 @@ impl SpecSource for HttpSpecSource {
         };
         match raw {
             Value::String(s) => {
-                if s.is_empty() { Ok(None) } else { Ok(Some(s.clone())) }
+                if s.is_empty() {
+                    Ok(None)
+                } else {
+                    Ok(Some(s.clone()))
+                }
             }
             other => Ok(Some(other.to_string())),
         }
